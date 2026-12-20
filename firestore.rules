@@ -1,0 +1,33 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['xp', 'updatedAt'])
+        && request.resource.data.xp is int
+        && request.resource.data.xp >= 0
+        && request.resource.data.updatedAt is timestamp;
+
+      match /conversations/{conversationId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['mode', 'prompt', 'answer', 'createdAt'])
+          && request.resource.data.mode in ['solve', 'explain', 'schema', 'debug']
+          && request.resource.data.prompt is string
+          && request.resource.data.prompt.size() <= 20000
+          && request.resource.data.answer is string
+          && request.resource.data.answer.size() <= 60000
+          && request.resource.data.createdAt is timestamp;
+        allow update, delete: if false;
+      }
+    }
+
+    match /aiUsage/{usageId} {
+      allow read, write: if false;
+    }
+  }
+}

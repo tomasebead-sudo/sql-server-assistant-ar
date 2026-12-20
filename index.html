@@ -8,7 +8,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fira+Code:wght@400;500&display=display" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-functions-compat.js"></script>
+  <script src="./firebase-config.js"></script>
   <style>
     body { font-family: 'Cairo', sans-serif; background: #f8fafc; }
     .mono { font-family: 'Fira Code', monospace; direction: ltr; text-align: left; }
@@ -49,6 +55,22 @@
   </header>
 
   <main id="solverView" class="max-w-6xl mx-auto px-4 mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <section class="lg:col-span-12 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-bold">☁️ حسابك السحابي</h2>
+          <p id="accountStatus" class="text-xs text-slate-500 mt-1">سجّل الدخول لحفظ المحادثات والتقدم على حسابك.</p>
+        </div>
+        <div id="authControls" class="flex flex-col sm:flex-row gap-2">
+          <input id="authEmail" type="email" autocomplete="email" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="البريد الإلكتروني">
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="8" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="كلمة المرور (8 أحرف على الأقل)">
+          <button onclick="signIn()" class="rounded-lg bg-slate-800 text-white px-4 py-2 text-sm font-bold">دخول</button>
+          <button onclick="signUp()" class="rounded-lg bg-red-700 text-white px-4 py-2 text-sm font-bold">إنشاء حساب</button>
+        </div>
+        <button id="signOutButton" onclick="signOut()" class="hidden rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold">تسجيل الخروج</button>
+      </div>
+    </section>
+
     <section class="lg:col-span-8 space-y-5">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <label class="block text-sm font-bold mb-2">اختر نوع المساعدة:</label>
@@ -63,7 +85,7 @@
           <svg class="w-10 h-10 text-red-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.9A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
           <b class="text-sm">ارفع ملف الشيت أو اسحبه هنا</b>
           <span class="text-xs text-slate-500 mt-1">PDF أو Word أو صورة أو .sql أو .txt</span>
-          <input id="fileInput" type="file" accept="application/pdf,.docx,.docx,image/*,.txt,.sql" class="hidden">
+          <input id="fileInput" type="file" accept="application/pdf,.docx,image/*,.txt,.sql" class="hidden">
         </label>
         <div id="filePreview" class="hidden mt-3 p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
           <div><p id="fileName" class="font-semibold text-sm"></p><p id="fileSize" class="text-xs text-slate-500"></p></div>
@@ -73,14 +95,7 @@
         <label for="queryText" class="block text-sm font-bold mt-4 mb-2">اكتب السؤال أو كود T-SQL:</label>
         <textarea id="queryText" rows="6" dir="auto" class="mono w-full rounded-xl border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-100 p-3.5 text-sm outline-none resize-y" placeholder="مثال: أنشئ جدول Employees وDepartments وعلاقة Foreign Key، ثم اعرض أعلى 3 رواتب باستخدام TOP..."></textarea>
 
-        <details class="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <summary class="cursor-pointer text-xs font-bold text-slate-600">مفتاح Gemini (اختياري للذكاء الاصطناعي)</summary>
-          <div class="mt-2 flex gap-2">
-            <input id="apiKey" type="password" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs mono" placeholder="الصق مفتاح API الخاص بك">
-            <button onclick="saveKey()" class="shrink-0 rounded-lg bg-slate-800 text-white px-3 py-2 text-xs font-bold">حفظ</button>
-          </div>
-          <p class="text-xs text-slate-500 mt-2">يُحفظ المفتاح في متصفحك فقط ولا يُرفع إلى الموقع.</p>
-        </details>
+        <p class="mt-3 text-xs text-slate-500">يعمل المساعد بالذكاء الاصطناعي بعد إعداد Firebase؛ مفتاح Gemini محفوظ على الخادم ولا يظهر في المتصفح.</p>
 
         <button id="solveBtn" onclick="solve()" class="mt-4 w-full sm:w-auto bg-red-700 hover:bg-red-800 text-white font-bold px-8 py-3 rounded-xl shadow-md flex items-center justify-center gap-2.5">
           <span id="solveBtnText">تنفيذ وحل الآن</span><div id="spinner" class="spinner hidden"></div>
@@ -104,6 +119,9 @@
 
     <aside class="lg:col-span-4 no-print">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sticky top-6">
+        <h3 class="font-bold mb-3">🗂️ آخر المحادثات</h3>
+        <div id="conversationHistory" class="space-y-2 mb-5 text-xs text-slate-500">سجّل الدخول لعرض محادثاتك المحفوظة.</div>
+        <hr class="mb-5">
         <h3 class="font-bold mb-3">⚡ مرجع سريع لـ T-SQL</h3>
         <div class="space-y-2.5 text-xs">
           <button onclick="insertSnippet('CREATE TABLE Students (\\n StudentID INT IDENTITY(1,1) PRIMARY KEY,\\n FullName NVARCHAR(100) NOT NULL,\\n Score INT CHECK (Score BETWEEN 0 AND 100),\\n CreatedAt DATETIME DEFAULT GETDATE()\\n);')" class="w-full text-right p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-red-300"><b>إنشاء جدول وIDENTITY</b></button>
@@ -138,7 +156,19 @@
   </main>
 
   <script>
-    let currentMode='solve', selectedFile=null, selectedText=null, rawAnswer='', xp=0, activeLevel=null;
+    let currentMode='solve', selectedFile=null, selectedText=null, rawAnswer='', xp=0, activeLevel=null, currentUser=null, db=null, auth=null, functions=null, stopHistoryListener=null;
+    const firebaseConfig=window.SQL_SERVER_ASSISTANT_FIREBASE_CONFIG;
+    const allowedImageTypes=new Set(['image/gif','image/jpeg','image/png','image/webp']);
+    const isFirebaseConfigured=Boolean(firebaseConfig?.apiKey&&firebaseConfig?.authDomain&&firebaseConfig?.projectId&&firebaseConfig?.appId);
+    if(isFirebaseConfigured){
+      firebase.initializeApp(firebaseConfig);
+      auth=firebase.auth();db=firebase.firestore();functions=firebase.app().functions('us-central1');
+      auth.onAuthStateChanged(handleAuthState);
+    }else{
+      document.getElementById('accountStatus').textContent='أضف إعدادات Firebase إلى firebase-config.js لتفعيل الحسابات والحفظ السحابي.';
+      document.getElementById('conversationHistory').textContent='الحفظ السحابي غير مهيأ.';
+      document.querySelectorAll('#authControls button').forEach(button=>button.disabled=true);
+    }
     const levels=[
       {badge:'المستوى 1 • الأساسيات',icon:'🌱',title:'إنشاء الجداول وSELECT',desc:'CREATE TABLE, INSERT, SELECT, WHERE, TOP',
        summary:`### فكرة المستوى\nقاعدة البيانات تشبه إكسل ضخم ومنظم: الجدول هو شيت، والعمود خاصية، والصف سجل.\n\n\`\`\`sql\nCREATE TABLE Students (\n StudentID INT IDENTITY(1,1) PRIMARY KEY,\n FullName NVARCHAR(100) NOT NULL,\n Score INT CHECK (Score BETWEEN 0 AND 100)\n);\n\nINSERT INTO Students (FullName, Score)\nVALUES (N'أحمد محمد',95),(N'سارة علي',88);\n\nSELECT TOP 1 FullName, Score\nFROM Students\nORDER BY Score DESC;\n\`\`\`\nفي SQL Server استخدم \`TOP\` و\`N'...'\` للنصوص العربية.`,
@@ -168,7 +198,7 @@
       activeLevel=levels[i];document.getElementById('lessonContainer').classList.remove('hidden');
       document.getElementById('activeLevelBadge').textContent=activeLevel.badge;
       document.getElementById('activeLessonTitle').textContent=activeLevel.icon+' '+activeLevel.title;
-      document.getElementById('lessonContent').innerHTML=marked.parse(activeLevel.summary);
+      document.getElementById('lessonContent').innerHTML=DOMPurify.sanitize(marked.parse(activeLevel.summary));
       document.getElementById('quizBox').classList.add('hidden');
     }
     function startQuiz(){
@@ -179,7 +209,7 @@
       const q=activeLevel.quiz[qi],card=document.getElementById('q'+qi),fb=document.getElementById('f'+qi);
       if(card.dataset.done)return;card.dataset.done='1';
       if(oi===q[2]){fb.className='mt-3 text-xs font-bold p-2 rounded-lg bg-emerald-50 text-emerald-800';fb.textContent='✅ إجابة صحيحة! (+25 XP) — '+q[3];xp+=25}else{fb.className='mt-3 text-xs font-bold p-2 rounded-lg bg-red-50 text-red-800';fb.textContent='❌ الإجابة الصحيحة: '+q[1][q[2]]+' — '+q[3]}
-      fb.classList.remove('hidden');document.getElementById('userXP').textContent=xp;
+      fb.classList.remove('hidden');document.getElementById('userXP').textContent=xp;saveProgress();
       document.getElementById('userRank').textContent=xp>=80?'محترف استعلامات 🔥':xp>=30?'متعلم نشيط ⭐':'مبتدئ طموح 🌱';
     }
 
@@ -188,15 +218,92 @@
       btn.className='mode-btn bg-red-700 text-white border-red-800 py-2.5 px-3 rounded-xl text-xs font-bold border';
     });
     function insertSnippet(s){document.getElementById('queryText').value=s;document.getElementById('queryText').focus()}
-    function saveKey(){const k=document.getElementById('apiKey').value.trim();if(k){localStorage.setItem('gemini_key',k);showStatus('تم حفظ المفتاح في هذا المتصفح فقط.','success')}else showStatus('الصق مفتاح API أولاً.','error')}
-    document.getElementById('apiKey').value=localStorage.getItem('gemini_key')||'';
+    function authErrorMessage(error){
+      const messages={
+        'auth/email-already-in-use':'هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.',
+        'auth/invalid-email':'تحقق من عنوان البريد الإلكتروني.',
+        'auth/invalid-credential':'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+        'auth/weak-password':'كلمة المرور يجب ألا تقل عن 8 أحرف.',
+        'auth/too-many-requests':'محاولات كثيرة؛ انتظر قليلاً ثم حاول مرة أخرى.'
+      };
+      return messages[error.code]||'تعذر إتمام العملية. تحقق من اتصالك وإعدادات Firebase ثم حاول مجدداً.';
+    }
+    async function signUp(){
+      const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+      if(!email||password.length<8){showStatus('أدخل بريداً إلكترونياً وكلمة مرور من 8 أحرف على الأقل.','error');return}
+      try{await auth.createUserWithEmailAndPassword(email,password);showStatus('تم إنشاء الحساب وتسجيل الدخول.','success')}
+      catch(error){showStatus(authErrorMessage(error),'error')}
+    }
+    async function signIn(){
+      const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+      if(!email||!password){showStatus('أدخل البريد الإلكتروني وكلمة المرور.','error');return}
+      try{await auth.signInWithEmailAndPassword(email,password);showStatus('تم تسجيل الدخول.','success')}
+      catch(error){showStatus(authErrorMessage(error),'error')}
+    }
+    async function signOut(){
+      try{await auth.signOut();showStatus('تم تسجيل الخروج.','success')}
+      catch(error){showStatus('تعذر تسجيل الخروج. حاول مرة أخرى.','error')}
+    }
+    function handleAuthState(user){
+      currentUser=user;
+      document.getElementById('authControls').classList.toggle('hidden',Boolean(user));
+      document.getElementById('signOutButton').classList.toggle('hidden',!user);
+      document.getElementById('accountStatus').textContent=user?`تم تسجيل الدخول باسم ${user.email}. محادثاتك وتقدمك محفوظان سحابياً.`:'سجّل الدخول لحفظ المحادثات والتقدم على حسابك.';
+      if(stopHistoryListener){stopHistoryListener();stopHistoryListener=null}
+      if(user){
+        document.getElementById('conversationHistory').textContent='جارٍ تحميل المحادثات...';
+        db.collection('users').doc(user.uid).get().then(snapshot=>{
+          xp=snapshot.exists&&Number.isInteger(snapshot.data().xp)?snapshot.data().xp:0;
+          updateRank();
+        }).catch(()=>showStatus('تعذر تحميل تقدمك المحفوظ.','error'));
+        stopHistoryListener=db.collection('users').doc(user.uid).collection('conversations').orderBy('createdAt','desc').limit(10).onSnapshot(renderHistory,()=>{
+          document.getElementById('conversationHistory').textContent='تعذر تحميل سجل المحادثات.';
+        });
+      }else{
+        document.getElementById('conversationHistory').textContent='سجّل الدخول لعرض محادثاتك المحفوظة.';
+      }
+    }
+    function updateRank(){
+      document.getElementById('userXP').textContent=xp;
+      document.getElementById('userRank').textContent=xp>=80?'محترف استعلامات 🔥':xp>=30?'متعلم نشيط ⭐':'مبتدئ طموح 🌱';
+    }
+    async function saveProgress(){
+      if(!currentUser)return;
+      try{await db.collection('users').doc(currentUser.uid).set({xp,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}
+      catch(error){showStatus('لم يتم حفظ تقدمك السحابي. تحقق من اتصالك ثم حاول مجدداً.','error')}
+      updateRank();
+    }
+    function renderHistory(snapshot){
+      const history=document.getElementById('conversationHistory');
+      history.replaceChildren();
+      if(snapshot.empty){history.textContent='لا توجد محادثات محفوظة بعد.';return}
+      snapshot.forEach(documentSnapshot=>{
+        const conversation=documentSnapshot.data(),button=document.createElement('button');
+        button.type='button';button.className='block w-full text-right p-2 rounded-lg bg-slate-50 hover:bg-red-50 border border-slate-200';
+        const preview=document.createElement('span');preview.className='block font-bold text-slate-700';preview.textContent=(conversation.prompt||'محادثة جديدة').slice(0,70);
+        const date=document.createElement('span');date.className='block mt-1 text-slate-500';date.textContent=conversation.createdAt?.toDate().toLocaleString('ar-EG')||'الآن';
+        button.append(preview,date);button.onclick=()=>loadConversation(conversation);history.append(button);
+      });
+    }
+    function loadConversation(conversation){
+      document.getElementById('queryText').value=conversation.prompt||'';
+      rawAnswer=conversation.answer||'';
+      document.getElementById('solutionOutput').innerHTML=DOMPurify.sanitize(marked.parse(rawAnswer));
+      document.getElementById('solutionContainer').classList.remove('hidden');
+      window.scrollTo({top:document.getElementById('solutionContainer').offsetTop,behavior:'smooth'});
+    }
     document.getElementById('fileInput').onchange=e=>handleFile(e.target.files[0]);
-    function handleFile(file){
-      if(!file)return;selectedFile=file;selectedText=null;
+    async function handleFile(file){
+      if(!file)return;
+      const supported=file.name.toLowerCase().endsWith('.docx')||file.name.toLowerCase().endsWith('.txt')||file.name.toLowerCase().endsWith('.sql')||file.type==='application/pdf'||allowedImageTypes.has(file.type);
+      if(!supported){clearFile();showStatus('صيغة غير مدعومة. ارفع PDF أو DOCX أو صورة أو SQL/TXT.','error');return}
+      if(file.size>5*1024*1024){clearFile();showStatus('حجم الملف الأقصى 5 ميجابايت.','error');return}
+      selectedFile=file;selectedText=null;
       document.getElementById('filePreview').classList.remove('hidden');document.getElementById('fileName').textContent=file.name;document.getElementById('fileSize').textContent=(file.size/1024).toFixed(1)+' KB';
-      if(file.name.toLowerCase().endsWith('.docx')){const r=new FileReader;r.onload=()=>mammoth.extractRawText({arrayBuffer:r.result}).then(res=>selectedText=res.value);r.readAsArrayBuffer(file)}
-      else if(file.name.toLowerCase().endsWith('.txt')||file.name.toLowerCase().endsWith('.sql')){const r=new FileReader;r.onload=()=>selectedText=r.result;r.readAsText(file)}
-      else if(file.type==='application/pdf'||file.type.startsWith('image/')){}else showStatus('صيغة غير مدعومة. ارفع PDF أو DOCX أو صورة أو SQL/TXT.','error');
+      try{
+        if(file.name.toLowerCase().endsWith('.docx')){const buffer=await file.arrayBuffer();selectedText=(await mammoth.extractRawText({arrayBuffer:buffer})).value}
+        else if(file.name.toLowerCase().endsWith('.txt')||file.name.toLowerCase().endsWith('.sql'))selectedText=await file.text();
+      }catch(error){clearFile();showStatus('تعذر قراءة الملف. جرّب ملفاً آخر.','error')}
     }
     function clearFile(){selectedFile=null;selectedText=null;document.getElementById('fileInput').value='';document.getElementById('filePreview').classList.add('hidden')}
     function showStatus(msg,type){
@@ -205,17 +312,31 @@
     async function solve(){
       const text=document.getElementById('queryText').value.trim();
       if(!text&&!selectedText&&!selectedFile){showStatus('اكتب السؤال أو ارفع ملفاً أولاً.','error');return}
-      const key=localStorage.getItem('gemini_key');
-      if(!key){showStatus('أدخل مفتاح Gemini الاختياري أولاً لتفعيل حل الشيت بالذكاء الاصطناعي. يمكنك استخدام رحلة التعلم بدون مفتاح.','error');return}
+      if(!isFirebaseConfigured){showStatus('أكمل إعداد Firebase أولاً. راجع تعليمات README.','error');return}
+      if(!currentUser){showStatus('سجّل الدخول أو أنشئ حساباً لاستخدام المساعد وحفظ محادثاتك.','error');return}
+      if((text.length+(selectedText?.length||0))>20000){showStatus('السؤال أو محتوى الملف طويل جداً. الحد الأقصى 20,000 حرف.','error');return}
       const btn=document.getElementById('solveBtn');btn.disabled=true;document.getElementById('solveBtnText').textContent='جاري التحليل...';document.getElementById('spinner').classList.remove('hidden');document.getElementById('statusMessage').classList.add('hidden');
-      const instructions={solve:'حل الشيت كاملاً في T-SQL مع شرح بالعربية.',explain:'اشرح الكود سطراً بسطر والنتيجة المتوقعة.',schema:'صمم الجداول بـ CREATE TABLE والـ Keys والـ Constraints ثم بيانات INSERT واقعية.',debug:'اكتشف أخطاء T-SQL واشرحها وقدّم الكود الصحيح.'};
       try{
-        const parts=[{text:`المهمة: ${instructions[currentMode]}\n${selectedText?'محتوى الملف:\n'+selectedText:''}\nالسؤال/الكود:\n${text}`}];
-        if(selectedFile&&(selectedFile.type==='application/pdf'||selectedFile.type.startsWith('image/'))){const base64=await new Promise((res,rej)=>{const r=new FileReader;r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(selectedFile)});parts.push({inlineData:{mimeType:selectedFile.type,data:base64}})}
-        const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts}],systemInstruction:{parts:[{text:'أنت مهندس SQL Server خبير. استخدم T-SQL فقط مثل TOP وIDENTITY وNVARCHAR وGETDATE. ضع الأكواد في بلوكات sql واشرح بالعربية.'}]}})});
-        if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();rawAnswer=data?.candidates?.[0]?.content?.parts?.[0]?.text||'';if(!rawAnswer)throw new Error('No answer');
-        document.getElementById('solutionOutput').innerHTML=marked.parse(rawAnswer);document.getElementById('solutionContainer').classList.remove('hidden');showStatus('تم تجهيز الحل بنجاح.','success');
-      }catch(e){showStatus('تعذر الاتصال أو كان المفتاح غير صالح. تأكد من المفتاح والصلاحيات ثم حاول مرة أخرى.','error')}
+        let file=null;
+        if(selectedFile&&(selectedFile.type==='application/pdf'||allowedImageTypes.has(selectedFile.type))){
+          const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(selectedFile)});
+          file={mimeType:selectedFile.type,data:base64};
+        }
+        const result=await functions.httpsCallable('askGemini')({mode:currentMode,text,extractedText:selectedText||'',file});
+        rawAnswer=result.data.answer;
+        document.getElementById('solutionOutput').innerHTML=DOMPurify.sanitize(marked.parse(rawAnswer));document.getElementById('solutionContainer').classList.remove('hidden');
+        const prompt=[text,selectedText].filter(Boolean).join('\n\n')||`ملف: ${selectedFile?.name||'مرفق'}`;
+        try{
+          await db.collection('users').doc(currentUser.uid).collection('conversations').add({mode:currentMode,prompt:prompt.slice(0,20000),answer:rawAnswer,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+          showStatus('تم تجهيز الحل وحفظ المحادثة في حسابك.','success');
+        }catch(error){showStatus('تم تجهيز الحل، لكن تعذر حفظ المحادثة. تحقق من اتصال Firebase.','error')}
+      }catch(error){
+        const code=error.code||'';
+        if(code==='functions/unauthenticated'){showStatus('انتهت جلسة الدخول. سجّل الدخول مجدداً.','error')}
+        else if(code==='functions/resource-exhausted'){showStatus('وصلت إلى حد الاستخدام اليومي للمساعد. حاول غداً.','error')}
+        else if(code==='functions/invalid-argument'){showStatus('تحقق من السؤال أو نوع الملف وحجمه.','error')}
+        else{showStatus('تعذر الاتصال بالمساعد. تحقق من إعداد Firebase ونشر وظيفة الذكاء الاصطناعي.','error')}
+      }
       finally{btn.disabled=false;document.getElementById('solveBtnText').textContent='تنفيذ وحل الآن';document.getElementById('spinner').classList.add('hidden')}
     }
     function copyAnswer(){if(!rawAnswer)return;navigator.clipboard.writeText(rawAnswer).then(()=>showStatus('تم نسخ الإجابة.','success'))}
