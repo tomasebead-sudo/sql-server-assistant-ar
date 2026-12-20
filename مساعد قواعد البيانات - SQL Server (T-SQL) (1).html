@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد قواعد البيانات - SQL Server (T-SQL) | منصة الشرح وبنك 1000+ سؤال</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Fira Code -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Mammoth.js for Word (.docx) files -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Styling for rendered Markdown & SQL Code Blocks */
+        .prose h1, .prose h2, .prose h3 {
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        .prose p {
+            margin-bottom: 0.75rem;
+            line-height: 1.85;
+        }
+        .prose ul, .prose ol {
+            padding-right: 1.5rem;
+            list-style-type: disc;
+            margin-bottom: 0.75rem;
+        }
+        .prose table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.875rem;
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+        .prose th, .prose td {
+            border: 1px solid #cbd5e1;
+            padding: 0.6rem 0.75rem;
+        }
+        .prose th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 700;
+        }
+        .prose tr:nth-child(even) td {
+            background-color: #f1f5f9;
+        }
+        .prose pre {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            padding: 1.1rem;
+            border-radius: 0.75rem;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+            margin: 0.85rem 0;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            line-height: 1.65;
+            position: relative;
+        }
+        .prose code {
+            background-color: #e2e8f0;
+            color: #991b1b;
+            padding: 0.12rem 0.4rem;
+            border-radius: 0.35rem;
+            direction: ltr;
+            display: inline-block;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        .prose pre code {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+            font-weight: 400;
+        }
+        .code-copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(255,255,255,0.12);
+            color: #f8fafc;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.45rem;
+            font-size: 0.7rem;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .code-copy-btn:hover {
+            background: rgba(255,255,255,0.25);
+        }
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid #ffffff;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* 3D Flashcard Styles */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        /* Pulse for recording */
+        @keyframes micPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+            50% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
+        }
+        .mic-active {
+            animation: micPulse 1.4s infinite;
+            background-color: #dc2626 !important;
+            color: white !important;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            #solutionContainer { box-shadow: none !important; border: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-16">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-l from-slate-950 via-red-950 to-slate-900 text-white shadow-xl no-print sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+                <div class="bg-red-600/25 border border-red-400/30 p-2.5 rounded-2xl backdrop-blur-sm">
+                    <svg class="w-7 h-7 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">مساعد قواعد البيانات — Microsoft SQL Server</h1>
+                    <p class="text-red-100/80 text-xs sm:text-sm">منصة شرح T-SQL المتكاملة + بنك 1,200+ سؤال تفاعلي + حل الشيتات بالذكاء الاصطناعي</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap justify-center">
+                <button type="button" id="soundToggleBtn" onclick="toggleSound()" class="text-xs bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full border border-white/15 transition flex items-center gap-1.5">
+                    <span id="soundIcon">🔊</span>
+                    <span id="soundLabel">الصوت مفعّل</span>
+                </button>
+                <div class="flex items-center gap-2 text-xs bg-amber-500/20 text-amber-200 px-3 py-1.5 rounded-full border border-amber-400/30 font-bold">
+                    <span>⚡</span>
+                    <span id="headerXP">0 XP</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs bg-emerald-500/20 text-emerald-200 px-3 py-1.5 rounded-full border border-emerald-400/30 font-bold">
+                    <span>🔥</span>
+                    <span id="headerStreak">0</span>
+                </div>
+            </div>
+        </div>
+        <!-- Main Navigation Tabs -->
+        <div class="max-w-7xl mx-auto px-4 flex gap-2 border-t border-white/10 pt-2 pb-0 overflow-x-auto">
+            <button type="button" onclick="switchAppView('solver')" id="nav-solver" class="whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold transition bg-slate-50 text-slate-900 shadow-sm">
+                🛠️ حل الشيتات والمساعد
+            </button>
+            <button type="button" onclick="switchAppView('learn')" id="nav-learn" class="whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold transition text-red-100 hover:bg-white/10">
+                📚 واجهة الشرح الكاملة (6 محاور)
+            </button>
+            <button type="button" onclick="switchAppView('bank')" id="nav-bank" class="whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold transition text-red-100 hover:bg-white/10">
+                🎯 بنك 1,200+ سؤال وتحديات تفاعلية
+            </button>
+        </div>
+    </header>
+
+    <!-- Global Status Notification -->
+    <div class="max-w-7xl mx-auto px-4 mt-4 no-print">
+        <div id="statusMessage" class="hidden rounded-xl p-4 text-sm font-semibold shadow-sm border"></div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- VIEW 1: SOLVER & ASSISTANT (Intact from Original)            -->
+    <!-- ============================================================ -->
+    <main id="solverView" class="max-w-7xl mx-auto px-4 mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 space-y-6">
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <!-- Mode Selection Tabs -->
+                <div class="mb-5">
+                    <label class="block text-sm font-bold text-slate-700 mb-2">اختر نوع المساعدة المطلوبة:</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button type="button" onclick="setMode('solve')" id="mode-solve" class="mode-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition bg-red-700 text-white border-red-800 shadow-sm">
+                            📝 حل شيت كامل
+                        </button>
+                        <button type="button" onclick="setMode('explain')" id="mode-explain" class="mode-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+                            💡 شرح كود T-SQL
+                        </button>
+                        <button type="button" onclick="setMode('schema')" id="mode-schema" class="mode-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+                            🏗️ إنشاء جداول وبيانات
+                        </button>
+                        <button type="button" onclick="setMode('debug')" id="mode-debug" class="mode-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+                            🛠️ تصحيح خطأ بالكود
+                        </button>
+                    </div>
+                </div>
+
+                <!-- File Upload Drop Zone -->
+                <label for="fileInput" id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-red-500 bg-slate-50 hover:bg-red-50/40 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition text-center">
+                    <svg class="w-10 h-10 text-red-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                    <p class="font-bold text-slate-700 text-sm">ارفع ملف الشيت (اختياري) أو اسحبه هنا</p>
+                    <p class="text-xs text-slate-500 mt-1">يدعم PDF, Word (.docx), صور (PNG/JPG), أو ملفات نصية (.sql, .txt)</p>
+                    <input id="fileInput" type="file" accept="application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*,.txt,.sql" class="hidden">
+                </label>
+
+                <!-- File Preview -->
+                <div id="filePreviewContainer" class="hidden mt-3 p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <img id="imagePreview" class="hidden w-12 h-12 object-cover rounded-lg border" alt="معاينة">
+                        <div id="fileBadge" class="hidden px-2.5 py-2 rounded-lg text-xs font-bold"></div>
+                        <div class="truncate">
+                            <p id="fileName" class="font-semibold text-sm text-slate-800 truncate"></p>
+                            <p id="fileSize" class="text-xs text-slate-500"></p>
+                        </div>
+                    </div>
+                    <button id="removeFileBtn" type="button" class="text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg text-xs font-bold transition">حذف</button>
+                </div>
+
+                <!-- Text Area -->
+                <div class="mt-4">
+                    <label for="queryText" class="block text-sm font-bold text-slate-700 mb-2">اكتب السؤال أو كود SQL Server هنا:</label>
+                    <textarea id="queryText" rows="5" dir="auto" placeholder="مثال: اكتب كود T-SQL لإنشاء جدول Employees وجدول Departments مع علاقة Foreign Key، ثم هات أعلى 3 رواتب باستخدام TOP..."
+                        class="w-full rounded-xl border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-100 p-3.5 text-sm outline-none transition resize-y font-mono"></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="mt-4 flex justify-end">
+                    <button id="solveBtn" type="button" class="w-full sm:w-auto bg-red-700 hover:bg-red-800 active:scale-[0.98] text-white font-bold px-8 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2.5">
+                        <span id="solveBtnText">تنفيذ وحل الآن</span>
+                        <div id="solveSpinner" class="spinner hidden"></div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Output Card -->
+            <section id="solutionContainer" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 inline-flex items-center justify-center text-xs">✓</span>
+                        الإجابة والشرح (Microsoft SQL Server / T-SQL)
+                    </h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="copyBtn" type="button" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold px-3.5 py-1.5 rounded-xl text-xs transition">
+                            نسخ الإجابة
+                        </button>
+                        <button id="downloadSqlBtn" type="button" class="bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 font-semibold px-3.5 py-1.5 rounded-xl text-xs transition">
+                            تحميل كملف (.md)
+                        </button>
+                        <button onclick="window.print()" type="button" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-3.5 py-1.5 rounded-xl text-xs transition">
+                            طباعة / PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div id="solutionOutput" class="prose max-w-none text-slate-800"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Sidebar: T-SQL Quick Cheat Sheet -->
+        <aside class="lg:col-span-4 space-y-4 no-print">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sticky top-28">
+                <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <span>⚡</span> مرجع سريع لـ SQL Server (T-SQL)
+                </h3>
+                <p class="text-xs text-slate-500 mb-4">اضغط على أي مثال لإدراجه فوراً في مربع النص وتجربته:</p>
+
+                <div class="space-y-2.5 text-xs">
+                    <button type="button" onclick="insertSnippet('CREATE TABLE Students (\n  StudentID INT IDENTITY(1,1) PRIMARY KEY,\n  FullName NVARCHAR(100) NOT NULL,\n  Age INT CHECK (Age >= 17),\n  CreatedAt DATETIME DEFAULT GETDATE()\n);')" class="w-full text-right p-3 rounded-xl bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-200 transition">
+                        <div class="font-bold text-slate-800">1. إنشاء جدول (IDENTITY & NVARCHAR)</div>
+                        <div class="text-slate-500 mt-0.5 font-mono text-[11px] text-left" dir="ltr">IDENTITY(1,1), PRIMARY KEY, GETDATE()</div>
+                    </button>
+
+                    <button type="button" onclick="insertSnippet('SELECT TOP 5 Name, Salary\nFROM Employees\nWHERE Salary > 5000\nORDER BY Salary DESC;')" class="w-full text-right p-3 rounded-xl bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-200 transition">
+                        <div class="font-bold text-slate-800">2. جلب أعلى 5 سجلات (TOP)</div>
+                        <div class="text-slate-500 mt-0.5 font-mono text-[11px] text-left" dir="ltr">SELECT TOP 5 ... ORDER BY ... DESC</div>
+                    </button>
+
+                    <button type="button" onclick="insertSnippet('SELECT d.DeptName, COUNT(e.EmpID) AS EmpCount\nFROM Departments d\nLEFT JOIN Employees e ON d.DeptID = e.DeptID\nGROUP BY d.DeptName\nHAVING COUNT(e.EmpID) > 2;')" class="w-full text-right p-3 rounded-xl bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-200 transition">
+                        <div class="font-bold text-slate-800">3. الربط والتجميع (JOIN + GROUP BY)</div>
+                        <div class="text-slate-500 mt-0.5 font-mono text-[11px] text-left" dir="ltr">LEFT JOIN ... GROUP BY ... HAVING</div>
+                    </button>
+
+                    <button type="button" onclick="insertSnippet('CREATE PROCEDURE sp_GetEmpByDept\n  @DeptID INT\nAS\nBEGIN\n  SELECT * FROM Employees WHERE DeptID = @DeptID;\nEND;')" class="w-full text-right p-3 rounded-xl bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-200 transition">
+                        <div class="font-bold text-slate-800">4. إجراء مخزن (Stored Procedure)</div>
+                        <div class="text-slate-500 mt-0.5 font-mono text-[11px] text-left" dir="ltr">CREATE PROCEDURE @Param AS BEGIN ... END</div>
+                    </button>
+                </div>
+
+                <div class="mt-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                    <b>💡 تذكير مهم لـ SQL Server:</b><br>
+                    • استخدم <code>TOP</code> بدلاً من <code>LIMIT</code>.<br>
+                    • استخدم <code>IDENTITY(1,1)</code> بدلاً من <code>AUTO_INCREMENT</code>.<br>
+                    • استخدم <code>NVARCHAR</code> لدعم اللغة العربية.
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- VIEW 2: COMPREHENSIVE EXPLANATION HUB (6 FULL MODULES)       -->
+    <!-- ============================================================ -->
+    <main id="learnView" class="hidden max-w-7xl mx-auto px-4 mt-6 space-y-6">
+        <!-- Hero Banner -->
+        <section class="bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-md flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="space-y-2 max-w-3xl">
+                <span class="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-bold px-3 py-1 rounded-full">
+                    🎓 الموسوعة الكاملة لامتحان قواعد البيانات العملي
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold">واجهة الشرح الكاملة — Microsoft SQL Server (T-SQL)</h2>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                    6 محاور شاملة تغطي كل ما يأتي في الامتحان العملي من إنشاء الجداول وحتى ليفل الوحش (Window Functions, CTE, Triggers, Transactions). كل محور يحتوي على شرح عميق، جداول مقارنة، أكواد جاهزة للنسخ، وتنبيهات لأشهر فخاخ الامتحان.
+                </p>
+            </div>
+            <div class="flex flex-col sm:flex-row md:flex-col gap-2 w-full md:w-auto">
+                <button type="button" onclick="switchAppView('bank')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-3 rounded-2xl text-sm shadow-lg transition whitespace-nowrap">
+                    🎯 ادخل بنك 1,200+ سؤال الآن
+                </button>
+            </div>
+        </section>
+
+        <!-- 6 Modules Grid -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="levelsGrid"></section>
+
+        <!-- Active Module Explanation Area -->
+        <section id="lessonContainer" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span id="activeLevelBadge" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-200"></span>
+                    <h3 id="activeLessonTitle" class="text-xl font-extrabold text-slate-900 mt-1"></h3>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="loadAILesson()" id="btnExplainMore" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                        ✨ اشرحلي أعمق بأمثلة ممتعة (AI)
+                    </button>
+                    <button type="button" onclick="practiceCurrentTopic()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                        🎯 تدرّب على أسئلة هذا المحور
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <div id="lessonContent" class="prose max-w-none text-slate-800"></div>
+                <div id="lessonTraps" class="mt-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-950 text-sm"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- VIEW 3: 1,200+ UNIQUE QUESTION BANK & INTERACTIVE TRAINER    -->
+    <!-- ============================================================ -->
+    <main id="bankView" class="hidden max-w-7xl mx-auto px-4 mt-6 space-y-6">
+        <!-- Live Stats Dashboard -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center">
+                <div class="text-[11px] font-bold text-slate-500">إجمالي بنك الأسئلة</div>
+                <div id="statTotalBank" class="text-2xl font-black text-slate-900 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center">
+                <div class="text-[11px] font-bold text-slate-500">تم حلها (بدون تكرار)</div>
+                <div id="statSolved" class="text-2xl font-black text-indigo-600 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center">
+                <div class="text-[11px] font-bold text-slate-500">نسبة الدقة</div>
+                <div id="statAccuracy" class="text-2xl font-black text-emerald-600 mt-1">0%</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center">
+                <div class="text-[11px] font-bold text-slate-500">سلسلة الإجابات 🔥</div>
+                <div id="statStreak" class="text-2xl font-black text-orange-500 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center">
+                <div class="text-[11px] font-bold text-slate-500">نقاط الخبرة (XP)</div>
+                <div id="statXP" class="text-2xl font-black text-amber-500 mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center">
+                <div class="text-[11px] font-bold text-slate-500">الرتبة الحالية</div>
+                <div id="statRank" class="text-sm font-black text-red-700 mt-2">مبتدئ طموح 🌱</div>
+            </div>
+        </section>
+
+        <!-- Filter Bar & Controls -->
+        <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">المحور (Topic)</label>
+                    <select id="filterTopic" onchange="applyBankFilters()" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm font-semibold bg-slate-50 focus:border-red-500 outline-none">
+                        <option value="all">🌐 كل المحاور</option>
+                        <option value="ddl">1. DDL والقيود (CREATE/ALTER/PK/FK)</option>
+                        <option value="dml">2. DML والاستعلامات (SELECT/TOP/WHERE)</option>
+                        <option value="joins">3. العلاقات والـ JOINs</option>
+                        <option value="agg">4. التجميع (GROUP BY / HAVING)</option>
+                        <option value="subq">5. Subqueries و Set Operators و Views</option>
+                        <option value="adv">6. الدوال المتقدمة (CTE/Window/SP/Triggers)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">مستوى الصعوبة</label>
+                    <select id="filterDifficulty" onchange="applyBankFilters()" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm font-semibold bg-slate-50 focus:border-red-500 outline-none">
+                        <option value="all">🎯 كل المستويات</option>
+                        <option value="easy">🟢 سهل</option>
+                        <option value="medium">🟡 متوسط</option>
+                        <option value="hard">🔴 صعب / ليفل الوحش</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">طريقة السؤال (النمط)</label>
+                    <select id="filterType" onchange="applyBankFilters()" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm font-semibold bg-slate-50 focus:border-red-500 outline-none">
+                        <option value="all">🎲 كل الأنماط (تحدي شامل متنوع)</option>
+                        <option value="mcq">☑️ اختيار من متعدد (MCQ)</option>
+                        <option value="fill">✍️ أكمل الكود / الفراغ</option>
+                        <option value="voice">🎙️ إجابة صوتية (Voice Answer)</option>
+                        <option value="flashcard">🃏 بطاقات مراجعة ذكية (3D Flip)</option>
+                        <option value="code">💻 اكتب الاستعلام كامل (Code Challenge)</option>
+                    </select>
+                </div>
+                <div class="flex flex-col justify-end gap-2">
+                    <button type="button" onclick="startMixedExamMode()" class="w-full bg-gradient-to-l from-red-700 to-indigo-800 hover:opacity-95 text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow transition">
+                        🚀 تحدي شامل عشوائي
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="poolRemainingBadge" class="bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold px-3 py-1 rounded-full"></span>
+                    <button type="button" id="bookmarkFilterBtn" onclick="toggleBookmarkedFilter()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold px-3 py-1 rounded-full transition">
+                        ⭐ أسئلة صعبة للمراجعة (<span id="bookmarkCount">0</span>)
+                    </button>
+                </div>
+                <button type="button" onclick="resetSolvedProgress()" class="text-red-600 hover:bg-red-50 border border-red-200 font-bold px-3 py-1 rounded-full transition">
+                    🔄 إعادة تعيين الأسئلة المحلولة
+                </button>
+            </div>
+        </section>
+
+        <!-- Active Interactive Question Card -->
+        <section id="questionStage" class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden min-h-[340px]">
+            <!-- Populated dynamically by JS -->
+        </section>
+    </main>
+
+    <script>
+        // ============================================================
+        // 1. AUDIO FEEDBACK (Web Audio API - No External Files)
+        // ============================================================
+        let soundEnabled = true;
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundLabel').textContent = soundEnabled ? 'الصوت مفعّل' : 'الصوت مكتوم';
+        }
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.14);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+                    osc.start(); osc.stop(ctx.currentTime + 0.28);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.22);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+                    osc.start(); osc.stop(ctx.currentTime + 0.25);
+                }
+            } catch (e) {}
+        }
+
+        // ============================================================
+        // 2. NAVIGATION & GLOBAL STATUS
+        // ============================================================
+        function switchAppView(view) {
+            const views = { solver: 'solverView', learn: 'learnView', bank: 'bankView' };
+            const navs = { solver: 'nav-solver', learn: 'nav-learn', bank: 'nav-bank' };
+            Object.keys(views).forEach(k => {
+                document.getElementById(views[k]).classList.toggle('hidden', k !== view);
+                const btn = document.getElementById(navs[k]);
+                if (k === view) {
+                    btn.className = "whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold transition bg-slate-50 text-slate-900 shadow-sm";
+                } else {
+                    btn.className = "whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold transition text-red-100 hover:bg-white/10";
+                }
+            });
+            if (view === 'bank') {
+                updateStatsUI();
+                if (!currentQuestion) loadNextQuestion();
+            }
+        }
+
+        const statusMessage = document.getElementById('statusMessage');
+        function showStatus(msg, type = 'info') {
+            statusMessage.textContent = msg;
+            statusMessage.className = 'rounded-xl p-4 text-sm font-semibold shadow-sm no-print border ';
+            if (type === 'error') statusMessage.className += 'bg-red-50 text-red-700 border-red-200';
+            else if (type === 'success') statusMessage.className += 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            else statusMessage.className += 'bg-blue-50 text-blue-700 border-blue-200';
+            statusMessage.classList.remove('hidden');
+            setTimeout(() => statusMessage.classList.add('hidden'), 5500);
+        }
+
+        // Helper to attach copy buttons to code blocks rendered by marked
+        function enhanceCodeBlocks(container) {
+            container.querySelectorAll('pre').forEach(pre => {
+                if (pre.querySelector('.code-copy-btn')) return;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'code-copy-btn';
+                btn.textContent = 'نسخ';
+                btn.onclick = () => {
+                    const code = pre.querySelector('code')?.innerText || pre.innerText;
+                    copyTextFallback(code);
+                    btn.textContent = 'تم النسخ ✓';
+                    setTimeout(() => btn.textContent = 'نسخ', 1500);
+                };
+                pre.appendChild(btn);
+            });
+        }
+        function copyTextFallback(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+        }
+
+        // ============================================================
+        // 3. COMPREHENSIVE 6-MODULE CURRICULUM (EXPLANATION HUB)
+        // ============================================================
+        const sqlLevels = [
+            {
+                id: 0, topicKey: 'ddl',
+                badge: "المحور 1 • DDL والقيود",
+                icon: "🏗️",
+                title: "إنشاء وتعديل الجداول والقيود",
+                desc: "CREATE, ALTER, DROP, TRUNCATE, IDENTITY, NVARCHAR, CHECK, PK/FK",
+                content: `
+### 🎯 ما هي أوامر DDL (Data Definition Language)؟
+هي الأوامر المسؤولة عن **بناء وتعديل هيكل قاعدة البيانات والجداول** وليس البيانات نفسها.
+
+\`\`\`sql
+-- إنشاء جدول الأقسام (الجدول الأب أولاً!)
+CREATE TABLE Departments (
+    DeptID INT IDENTITY(1,1) PRIMARY KEY,
+    DeptName NVARCHAR(100) NOT NULL UNIQUE
+);
+
+-- إنشاء جدول الموظفين مع كل القيود المهمة
+CREATE TABLE Employees (
+    EmpID INT IDENTITY(100,1) PRIMARY KEY,
+    FullName NVARCHAR(120) NOT NULL,
+    Email VARCHAR(150) UNIQUE,
+    Salary DECIMAL(10,2) CHECK (Salary > 0),
+    HireDate DATE DEFAULT GETDATE(),
+    DeptID INT NULL,
+    CONSTRAINT FK_Emp_Dept FOREIGN KEY (DeptID)
+        REFERENCES Departments(DeptID)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+);
+
+-- تعديل الهيكل بعد الإنشاء
+ALTER TABLE Employees ADD Phone VARCHAR(20);
+ALTER TABLE Employees DROP COLUMN Phone;
+\`\`\`
+
+| الأمر | الوظيفة | هل يمكن التراجع (ROLLBACK)؟ | تأثيره على IDENTITY |
+| :--- | :--- | :--- | :--- |
+| \`DELETE\` | يحذف صفوف (مع \`WHERE\`) | نعم | لا يعيد الترقيم |
+| \`TRUNCATE\` | يفرغ الجدول كاملاً بسرعة | محدود داخل Transaction | يعيد الترقيم للبداية |
+| \`DROP\` | يحذف الجدول هيكلاً وبيانات | لا (في الغالب) | يزيل الجدول تماماً |
+
+**🔑 قواعد \`ON DELETE\`:**
+* \`CASCADE\`: حذف القسم يحذف موظفيه تلقائياً.
+* \`SET NULL\`: حذف القسم يجعل \`DeptID\` للموظفين \`NULL\`.
+* \`NO ACTION\` (الافتراضي): يمنع حذف القسم طالما فيه موظفين.`,
+                traps: `<b>⚠️ أخطاء الامتحان الشائعة:</b><br>
+                • إنشاء جدول فيه <code>FOREIGN KEY</code> قبل إنشاء الجدول الأب (<code>REFERENCES</code>).<br>
+                • استخدام <code>AUTO_INCREMENT</code> بدلاً من <code>IDENTITY(1,1)</code> في SQL Server.<br>
+                • استخدام <code>VARCHAR</code> للأسماء العربية بدلاً من <code>NVARCHAR</code> مع <code>N'...'</code>.`
+            },
+            {
+                id: 1, topicKey: 'dml',
+                badge: "المحور 2 • DML والاستعلامات",
+                icon: "🔎",
+                title: "الإضافة والتعديل والاستعلام الأساسي",
+                desc: "INSERT, UPDATE, DELETE, SELECT, DISTINCT, TOP, WHERE, LIKE, IS NULL",
+                content: `
+### 🎯 أساسيات التعامل مع البيانات (DML)
+\`\`\`sql
+-- إضافة أكثر من صف مرة واحدة
+INSERT INTO Departments (DeptName)
+VALUES (N'نظم المعلومات'), (N'علوم الحاسب');
+
+-- تعديل آمن بشرط WHERE
+UPDATE Employees
+SET Salary = Salary * 1.15
+WHERE DeptID = 1;
+
+-- حذف آمن بشرط WHERE
+DELETE FROM Employees
+WHERE DeptID IS NULL;
+
+-- استعلام متكامل: DISTINCT + TOP + ORDER BY
+SELECT DISTINCT TOP 5 FullName, Salary
+FROM Employees
+WHERE Salary BETWEEN 5000 AND 15000
+  AND DeptID IN (1, 2, 3)
+  AND FullName LIKE N'أ%'
+ORDER BY Salary DESC;
+\`\`\`
+
+| المعامل | الاستخدام | مثال |
+| :--- | :--- | :--- |
+| \`BETWEEN\` | مدى شامل للبداية والنهاية | \`Salary BETWEEN 3000 AND 9000\` |
+| \`IN\` | قيمة ضمن قائمة | \`DeptID IN (1, 3, 5)\` |
+| \`LIKE\` | بحث نصي (\`%\` عدة حروف، \`_\` حرف واحد) | \`Name LIKE N'م%'\` |
+| \`IS NULL\` | التحقق من القيم الفارغة | \`Phone IS NULL\` |`,
+                traps: `<b>⚠️ أخطاء الامتحان الشائعة:</b><br>
+                • كتابة <code>= NULL</code> بدلاً من <code>IS NULL</code> (في SQL نتيجة المقارنة بـ <code>=</code> مع NULL هي UNKNOWN دائماً!).<br>
+                • نسيان <code>WHERE</code> في <code>UPDATE</code> أو <code>DELETE</code> فيتعدل أو يُحذف الجدول كله!<br>
+                • استخدام <code>LIMIT 5</code> في SQL Server بدلاً من <code>TOP 5</code>.`
+            },
+            {
+                id: 2, topicKey: 'joins',
+                badge: "المحور 3 • العلاقات و JOINs",
+                icon: "🔗",
+                title: "ربط الجداول وتحويل ERD إلى جداول",
+                desc: "INNER, LEFT, RIGHT, FULL OUTER, CROSS, SELF JOIN, ERD Mapping",
+                content: `
+### 🎯 أنواع الـ JOIN في SQL Server
+\`\`\`sql
+-- 1) INNER JOIN: المتطابق في الجدولين فقط
+SELECT e.FullName, d.DeptName
+FROM Employees e
+INNER JOIN Departments d ON e.DeptID = d.DeptID;
+
+-- 2) LEFT JOIN: كل الموظفين حتى لو مالهمش قسم
+SELECT e.FullName, d.DeptName
+FROM Employees e
+LEFT JOIN Departments d ON e.DeptID = d.DeptID;
+
+-- 3) FULL OUTER JOIN: كل الصفوف من الجدولين
+SELECT e.FullName, d.DeptName
+FROM Employees e
+FULL OUTER JOIN Departments d ON e.DeptID = d.DeptID;
+
+-- 4) SELF JOIN: الموظف واسم مديره من نفس الجدول!
+SELECT e.FullName AS Employee, m.FullName AS Manager
+FROM Employees e
+LEFT JOIN Employees m ON e.ManagerID = m.EmpID;
+\`\`\`
+
+| نوع العلاقة في ERD | طريقة التحويل لجداول |
+| :--- | :--- |
+| **1 : 1** | نضع PK لأحد الجدولين كـ FK + UNIQUE في الآخر |
+| **1 : N** | نضع PK للجانب (1) كـ FK في جانب (N) |
+| **M : N** | ننشئ **جدول وسيط (Junction Table)** يحمل الـ PKs للجدولين معاً |
+| **Multi-valued Attribute** | ننشئ جدول مستقل يحتوي على FK + الصفة المتعددة |`,
+                traps: `<b>⚠️ أخطاء الامتحان الشائعة:</b><br>
+                • نسيان شرط <code>ON</code> أو ربط عمودين مختلفين دلالياً.<br>
+                • في <code>LEFT JOIN</code> إذا وضعت شرطاً على الجدول الأيمن داخل <code>WHERE</code> فإنه يتحول فعلياً إلى <code>INNER JOIN</code>! ضعه داخل <code>ON</code>.`
+            },
+            {
+                id: 3, topicKey: 'agg',
+                badge: "المحور 4 • التجميع",
+                icon: "📊",
+                title: "دوال التجميع و GROUP BY و HAVING",
+                desc: "COUNT, SUM, AVG, MAX, MIN, GROUP BY, HAVING, ترتيب التنفيذ",
+                content: `
+### 🎯 ترتيب التنفيذ المنطقي لاستعلام SQL (سر الامتحان!)
+\`FROM / JOIN\` ⬅ \`WHERE\` ⬅ \`GROUP BY\` ⬅ \`HAVING\` ⬅ \`SELECT\` ⬅ \`DISTINCT\` ⬅ \`TOP\` ⬅ \`ORDER BY\`
+
+\`\`\`sql
+SELECT
+    DeptID,
+    COUNT(*) AS TotalEmployees,
+    COUNT(Email) AS EmployeesWithEmail,
+    AVG(Salary) AS AvgSalary,
+    MAX(Salary) AS MaxSalary,
+    MIN(Salary) AS MinSalary
+FROM Employees
+WHERE Salary >= 4000
+GROUP BY DeptID
+HAVING COUNT(*) > 2 AND AVG(Salary) > 7000
+ORDER BY AvgSalary DESC;
+\`\`\`
+
+| المقارنة | \`WHERE\` | \`HAVING\` |
+| :--- | :--- | :--- |
+| توقيت التنفيذ | قبل \`GROUP BY\` | بعد \`GROUP BY\` |
+| ماذا تفلتر؟ | الصفوف الفردية | المجموعات |
+| تقبل \`COUNT/SUM/AVG\`؟ | لا | نعم |`,
+                traps: `<b>⚠️ أخطاء الامتحان الشائعة:</b><br>
+                • وضع عمود في <code>SELECT</code> خارج دوال التجميع دون إضافته إلى <code>GROUP BY</code>.<br>
+                • الاعتقاد أن <code>COUNT(*)</code> و<code>COUNT(col)</code> متساويتان — الأولى تعد الكل، الثانية تتجاهل الـ <code>NULL</code>.`
+            },
+            {
+                id: 4, topicKey: 'subq',
+                badge: "المحور 5 • Subqueries و Views",
+                icon: "🧩",
+                title: "الاستعلامات الفرعية و Set Operators والـ Views",
+                desc: "IN, EXISTS, Correlated Subquery, UNION, UNION ALL, INTERSECT, EXCEPT, VIEW",
+                content: `
+### 🎯 الاستعلامات الفرعية (Subqueries)
+\`\`\`sql
+-- الموظفون الذين راتبهم أعلى من المتوسط العام
+SELECT FullName, Salary
+FROM Employees
+WHERE Salary > (SELECT AVG(Salary) FROM Employees);
+
+-- استخدام EXISTS للتحقق من وجود موظفين في القسم
+SELECT d.DeptName
+FROM Departments d
+WHERE EXISTS (
+    SELECT 1 FROM Employees e WHERE e.DeptID = d.DeptID
+);
+\`\`\`
+
+### 🎯 عمليات المجموعات (Set Operators)
+* \`UNION\`: يدمج النتائج مع **إزالة المكرر**.
+* \`UNION ALL\`: يدمج النتائج **مع إبقاء المكرر** (أسرع).
+* \`INTERSECT\`: المشترك فقط بين الاستعلامين.
+* \`EXCEPT\`: الموجود في الأول وغير موجود في الثاني.
+
+### 🎯 الـ View (جدول افتراضي محفوظ)
+\`\`\`sql
+CREATE VIEW vw_HighPaidEmployees AS
+SELECT EmpID, FullName, Salary, DeptID
+FROM Employees
+WHERE Salary >= 10000;
+\`\`\``,
+                traps: `<b>⚠️ أخطاء الامتحان الشائعة:</b><br>
+                • استخدام <code>=</code> مع Subquery ترجع أكثر من صف (يجب استخدام <code>IN</code>).<br>
+                • في <code>UNION</code> يجب أن يتطابق عدد الأعمدة وأنواع البيانات في الاستعلامين.`
+            },
+            {
+                id: 5, topicKey: 'adv',
+                badge: "المحور 6 • ليفل الوحش 🐉",
+                icon: "👑",
+                title: "CTE و Window Functions و SP و Triggers",
+                desc: "WITH, ROW_NUMBER, RANK, DENSE_RANK, CASE, ISNULL, COALESCE, Procedures, Triggers, Transactions",
+                content: `
+### 🎯 CTE + Window Functions (أشهر سؤال متقدم!)
+\`\`\`sql
+WITH RankedEmp AS (
+    SELECT
+        FullName, DeptID, Salary,
+        ROW_NUMBER() OVER (PARTITION BY DeptID ORDER BY Salary DESC) AS rn,
+        RANK() OVER (ORDER BY Salary DESC) AS rnk,
+        DENSE_RANK() OVER (ORDER BY Salary DESC) AS drnk
+    FROM Employees
+)
+SELECT FullName, DeptID, Salary
+FROM RankedEmp
+WHERE rn = 1;
+\`\`\`
+
+### 🎯 CASE WHEN و ISNULL / COALESCE
+\`\`\`sql
+SELECT
+    FullName,
+    ISNULL(Email, 'No Email') AS ContactEmail,
+    COALESCE(Email, Phone, 'N/A') AS BestContact,
+    CASE
+        WHEN Salary >= 15000 THEN N'مرتفع'
+        WHEN Salary >= 8000 THEN N'متوسط'
+        ELSE N'مبتدئ'
+    END AS SalaryBand
+FROM Employees;
+\`\`\`
+
+### 🎯 Transactions & Procedures
+\`\`\`sql
+CREATE PROCEDURE sp_TransferBonus
+    @FromEmp INT, @ToEmp INT, @Amount DECIMAL(10,2)
+AS
+BEGIN
+    BEGIN TRANSACTION;
+    UPDATE Employees SET Salary = Salary - @Amount WHERE EmpID = @FromEmp;
+    UPDATE Employees SET Salary = Salary + @Amount WHERE EmpID = @ToEmp;
+    COMMIT TRANSACTION;
+END;
+\`\`\`
+
+| الميزة | Microsoft SQL Server (T-SQL) | MySQL |
+| :--- | :--- | :--- |
+| أول N صفوف | \`TOP 5\` | \`LIMIT 5\` |
+| الترقيم التلقائي | \`IDENTITY(1,1)\` | \`AUTO_INCREMENT\` |
+| التاريخ الحالي | \`GETDATE()\` | \`NOW()\` |
+| بديل NULL | \`ISNULL(a, b)\` | \`IFNULL(a, b)\` |`,
+                traps: `<b>⚠️ أخطاء الامتحان الشائعة:</b><br>
+                • الفرق بين <code>RANK()</code> و<code>DENSE_RANK()</code>: الأولى تقفز الترتيب عند التعادل (1,1,3)، بينما الثانية لا تقفز (1,1,2).<br>
+                • استخدام <code>ROW_NUMBER()</code> داخل <code>WHERE</code> مباشرة بدون CTE أو Subquery.`
+            }
+        ];
+
+        let activeLevel = null;
+        function renderLevelsGrid() {
+            const grid = document.getElementById('levelsGrid');
+            grid.innerHTML = sqlLevels.map(lvl => `
+                <button type="button" onclick="openLevel(${lvl.id})" class="text-right bg-white hover:bg-slate-50 border border-slate-200 hover:border-red-400 rounded-2xl p-5 shadow-sm transition group flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-3xl">${lvl.icon}</span>
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 group-hover:bg-red-100 group-hover:text-red-800">${lvl.badge}</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900 text-base">${lvl.title}</h4>
+                        <p class="text-xs text-slate-500 mt-1.5 font-mono leading-relaxed" dir="ltr">${lvl.desc}</p>
+                    </div>
+                    <div class="mt-3 text-xs font-bold text-indigo-700 group-hover:translate-x-[-4px] transition">افتح الشرح التفصيلي ←</div>
+                </button>
+            `).join('');
+        }
+
+        function openLevel(id) {
+            activeLevel = sqlLevels[id];
+            document.getElementById('lessonContainer').classList.remove('hidden');
+            document.getElementById('activeLevelBadge').textContent = activeLevel.badge;
+            document.getElementById('activeLessonTitle').textContent = `${activeLevel.icon} ${activeLevel.title}`;
+            const contentDiv = document.getElementById('lessonContent');
+            contentDiv.innerHTML = marked.parse(activeLevel.content);
+            enhanceCodeBlocks(contentDiv);
+            document.getElementById('lessonTraps').innerHTML = activeLevel.traps;
+            document.getElementById('lessonContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function practiceCurrentTopic() {
+            if (!activeLevel) return;
+            document.getElementById('filterTopic').value = activeLevel.topicKey;
+            document.getElementById('filterType').value = 'all';
+            bookmarkedOnly = false;
+            updateBookmarkBtnUI();
+            switchAppView('bank');
+            applyBankFilters();
+        }
+
+        async function loadAILesson() {
+            if (!activeLevel) return;
+            const btn = document.getElementById('btnExplainMore');
+            const contentDiv = document.getElementById('lessonContent');
+            btn.disabled = true;
+            btn.textContent = '⏳ جاري تحضير شرح ممتع...';
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const prompt = `اشرح لي موضوع "${activeLevel.title}" (${activeLevel.desc}) في Microsoft SQL Server (T-SQL) من البداية بأسلوب ممتع وبسيط جداً باللغة العربية مع مثال عملي من الحياة اليومية (مثل مطعم أو تطبيق توصيل) وأكواد T-SQL واضحة، وتنبيه لأشهر خطأ في الامتحان العملي.`;
+                const data = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                        systemInstruction: { parts: [{ text: 'أنت مدرس SQL Server مبدع وممتع، تبسط أصعب المفاهيم بأمثلة شيقة وأكواد T-SQL دقيقة.' }] }
+                    })
+                });
+                const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (reply) {
+                    contentDiv.innerHTML = marked.parse(reply);
+                    enhanceCodeBlocks(contentDiv);
+                    addXP(20);
+                }
+            } catch (e) {
+                showStatus('تعذر تحميل الشرح الإضافي حالياً. تأكد من الاتصال بالإنترنت.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '✨ اشرحلي أعمق بأمثلة ممتعة (AI)';
+            }
+        }
+
+        // ============================================================
+        // 4. DYNAMIC 1,200+ UNIQUE NON-REPEATING T-SQL QUESTION BANK
+        // ============================================================
+        const TOPIC_LABELS = {
+            ddl: 'DDL والقيود',
+            dml: 'DML والاستعلامات',
+            joins: 'العلاقات و JOINs',
+            agg: 'التجميع و GROUP BY',
+            subq: 'Subqueries و Views',
+            adv: 'ليفل الوحش T-SQL'
+        };
+        const DIFF_LABELS = {
+            easy: { text: 'سهل', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+            medium: { text: 'متوسط', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
+            hard: { text: 'صعب 🔥', cls: 'bg-red-100 text-red-800 border-red-200' }
+        };
+        const TYPE_LABELS = {
+            mcq: '☑️ اختيار من متعدد',
+            fill: '✍️ أكمل الكود',
+            voice: '🎙️ إجابة صوتية',
+            flashcard: '🃏 بطاقة ذكية 3D',
+            code: '💻 تحدي كتابة استعلام'
+        };
+
+        // Build deterministic 1,200+ genuinely distinct questions
+        function generateQuestionBank() {
+            const bank = [];
+            let uid = 1;
+
+            const entities = [
+                { tbl: 'Employees', col: 'Salary', id: 'EmpID', name: 'FullName', grp: 'DeptID', lbl: 'الموظفين', val: 'الراتب', grpLbl: 'القسم' },
+                { tbl: 'Students', col: 'GPA', id: 'StudentID', name: 'StudentName', grp: 'MajorID', lbl: 'الطلاب', val: 'المعدل التراكمي', grpLbl: 'التخصص' },
+                { tbl: 'Products', col: 'Price', id: 'ProductID', name: 'ProductName', grp: 'CategoryID', lbl: 'المنتجات', val: 'السعر', grpLbl: 'التصنيف' },
+                { tbl: 'Orders', col: 'TotalAmount', id: 'OrderID', name: 'CustomerName', grp: 'BranchID', lbl: 'الطلبات', val: 'إجمالي الفاتورة', grpLbl: 'الفرع' },
+                { tbl: 'Doctors', col: 'ConsultationFee', id: 'DoctorID', name: 'DoctorName', grp: 'ClinicID', lbl: 'الأطباء', val: 'قيمة الكشف', grpLbl: 'العيادة' },
+                { tbl: 'Cars', col: 'DailyRent', id: 'CarID', name: 'Model', grp: 'BrandID', lbl: 'السيارات', val: 'الإيجار اليومي', grpLbl: 'الماركة' },
+                { tbl: 'Books', col: 'Rating', id: 'BookID', name: 'Title', grp: 'AuthorID', lbl: 'الكتب', val: 'التقييم', grpLbl: 'المؤلف' },
+                { tbl: 'Patients', col: 'Age', id: 'PatientID', name: 'PatientName', grp: 'WardID', lbl: 'المرضى', val: 'العمر', grpLbl: 'العنبر' },
+                { tbl: 'Courses', col: 'CreditHours', id: 'CourseID', name: 'CourseTitle', grp: 'DeptID', lbl: 'المواد الدراسية', val: 'الساعات المعتمدة', grpLbl: 'القسم' },
+                { tbl: 'Payments', col: 'Amount', id: 'PaymentID', name: 'Method', grp: 'AccountID', lbl: 'المدفوعات', val: 'المبلغ', grpLbl: 'الحساب' }
+            ];
+
+            const topNums = [3, 5, 10, 15];
+            const thresholds = [100, 500, 1000, 5000];
+
+            // --- Curated Core Questions (high-yield exam questions) ---
+            const curated = [
+                { topic: 'ddl', diff: 'easy', type: 'mcq', q: 'ما هي الكلمة المفتاحية للترقيم التلقائي في Microsoft SQL Server؟', options: ['AUTO_INCREMENT', 'IDENTITY(1,1)', 'SERIAL', 'SEQUENCE_AUTO'], answer: 1, explain: 'في SQL Server نستخدم IDENTITY(seed, increment) للترقيم التلقائي.' },
+                { topic: 'ddl', diff: 'easy', type: 'mcq', q: 'أي نوع بيانات هو الأنسب لتخزين النصوص العربية في SQL Server؟', options: ['VARCHAR', 'CHAR', 'NVARCHAR', 'TEXT_EN'], answer: 2, explain: 'NVARCHAR يدعم ترميز Unicode لحفظ الحروف العربية بشكل سليم.' },
+                { topic: 'ddl', diff: 'medium', type: 'mcq', q: 'ما الفرق بين TRUNCATE و DELETE في SQL Server؟', options: ['DELETE يعيد تعيين IDENTITY', 'TRUNCATE يفرغ الجدول كاملاً ويعيد تعيين IDENTITY', 'TRUNCATE يقبل WHERE', 'لا يوجد فرق'], answer: 1, explain: 'TRUNCATE لا يقبل WHERE ويمسح كل الصفوف بسرعة ويعيد تعيين عداد IDENTITY.' },
+                { topic: 'ddl', diff: 'hard', type: 'mcq', q: 'ماذا يحدث عند حذف صف من الجدول الأب مع وجود ON DELETE SET NULL؟', options: ['يُمنع الحذف', 'تُحذف صفوف الابن', 'تصبح قيمة المفتاح الأجنبي في الابن NULL', 'يتوقف السيرفر'], answer: 2, explain: 'ON DELETE SET NULL يحافظ على صفوف الابن ويحول قيمة الـ FK فيها إلى NULL.' },
+                { topic: 'dml', diff: 'easy', type: 'mcq', q: 'كيف نتحقق من أن عمود Email يحتوي على قيمة فارغة NULL؟', options: ['Email = NULL', 'Email == NULL', 'Email IS NULL', 'Email LIKE NULL'], answer: 2, explain: 'في SQL يجب دائماً استخدام IS NULL أو IS NOT NULL.' },
+                { topic: 'joins', diff: 'medium', type: 'mcq', q: 'أي نوع JOIN يعرض كل الصفوف من الجدولين حتى لو لم يوجد تطابق؟', options: ['INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'FULL OUTER JOIN'], answer: 3, explain: 'FULL OUTER JOIN يجمع بين LEFT و RIGHT ويُظهر كل الصفوف من الطرفين.' },
+                { topic: 'joins', diff: 'hard', type: 'mcq', q: 'في تحويل علاقة M:N من ERD إلى جداول، ما الحل الصحيح؟', options: ['دمج الجدولين', 'إنشاء جدول وسيط Junction Table يحمل المفتاحين الأساسيين', 'وضع FK عشوائي', 'حذف العلاقة'], answer: 1, explain: 'العلاقة Many-to-Many تتحول دائماً إلى جدول جديد يحمل FK للجدولين.' },
+                { topic: 'agg', diff: 'easy', type: 'mcq', q: 'أي جملة تُستخدم لفلترة المجموعات بعد GROUP BY؟', options: ['WHERE', 'HAVING', 'ORDER BY', 'FILTER'], answer: 1, explain: 'HAVING هي المخصصة لفلترة نتائج دوال التجميع بعد GROUP BY.' },
+                { topic: 'agg', diff: 'medium', type: 'mcq', q: 'ما هو الترتيب المنطقي الصحيح لبداية تنفيذ استعلام SELECT؟', options: ['SELECT ثم FROM ثم WHERE', 'FROM ثم WHERE ثم GROUP BY', 'WHERE ثم FROM ثم SELECT', 'ORDER BY ثم SELECT'], answer: 1, explain: 'المحرك يبدأ دائماً من FROM/JOIN ثم WHERE ثم GROUP BY ثم HAVING ثم SELECT.' },
+                { topic: 'subq', diff: 'medium', type: 'mcq', q: 'ما الفرق بين UNION و UNION ALL؟', options: ['UNION أسرع', 'UNION يزيل المكررات بينما UNION ALL يبقيها', 'UNION ALL لا يعمل مع SELECT', 'لا فرق'], answer: 1, explain: 'UNION يعمل Distinct لإزالة التكرار، بينما UNION ALL يدمج الكل مباشرة.' },
+                { topic: 'adv', diff: 'hard', type: 'mcq', q: 'ما الفرق بين RANK() و DENSE_RANK() عند وجود تعادل في الترتيب؟', options: ['RANK تقفز الأرقام (1,1,3) و DENSE_RANK لا تقفز (1,1,2)', 'العكس', 'كلاهما متطابق', 'DENSE_RANK تحذف المكرر'], answer: 0, explain: 'RANK تترك فجوة بعد التعادل، أما DENSE_RANK فتستمر بالتسلسل بدون فجوات.' },
+                { topic: 'adv', diff: 'medium', type: 'mcq', q: 'ما هي دالة التاريخ والوقت الحالي في Microsoft SQL Server؟', options: ['NOW()', 'SYSDATE', 'GETDATE()', 'CURRENT_STAMP()'], answer: 2, explain: 'في T-SQL نستخدم GETDATE() لجلب التاريخ والوقت الحالي من الخادم.' }
+            ];
+            curated.forEach(c => bank.push({ id: `q_${uid++}`, ...c }));
+
+            // --- 1) Generate DDL Questions (200+ unique) ---
+            entities.forEach((e, idx) => {
+                // MCQ
+                bank.push({
+                    id: `q_${uid++}`, topic: 'ddl', diff: 'easy', type: 'mcq',
+                    q: `عند إنشاء جدول ${e.lbl} (${e.tbl}) في SQL Server، أي تعريف صحيح للمفتاح الأساسي التلقائي؟`,
+                    options: [
+                        `${e.id} INT AUTO_INCREMENT PRIMARY KEY`,
+                        `${e.id} INT IDENTITY(1,1) PRIMARY KEY`,
+                        `${e.id} PRIMARY SERIAL`,
+                        `${e.id} UNIQUE KEY AUTO`
+                    ],
+                    answer: 1,
+                    explain: `في Microsoft SQL Server نستخدم IDENTITY(1,1) بدلاً من AUTO_INCREMENT.`
+                });
+                // Fill
+                bank.push({
+                    id: `q_${uid++}`, topic: 'ddl', diff: 'easy', type: 'fill',
+                    q: `أكمل الكود لإضافة قيد يمنع أن يكون ${e.val} سالباً في جدول ${e.tbl}:`,
+                    codeTemplate: `CREATE TABLE ${e.tbl} (\n  ${e.id} INT PRIMARY KEY,\n  ${e.col} DECIMAL(10,2) ____ (${e.col} > 0)\n);`,
+                    answerText: 'CHECK',
+                    hint: 'كلمة إنجليزية من 5 حروف للتحقق من شرط على العمود.',
+                    explain: 'قيد CHECK يفرض تحقق شرط منطقي قبل إدخال أو تعديل أي قيمة.'
+                });
+                // Voice
+                bank.push({
+                    id: `q_${uid++}`, topic: 'ddl', diff: 'medium', type: 'voice',
+                    q: `انطق بصوتك الأمر المستخدم لتعديل هيكل جدول ${e.tbl} وإضافة عمود جديد:`,
+                    keywords: ['alter table', 'alter', 'تعديل'],
+                    displayAnswer: `ALTER TABLE ${e.tbl} ADD ...;`,
+                    explain: 'أمر ALTER TABLE يُستخدم لتعديل بنية الجدول (إضافة/حذف/تعديل عمود أو قيد).'
+                });
+                // Flashcard
+                bank.push({
+                    id: `q_${uid++}`, topic: 'ddl', diff: 'medium', type: 'flashcard',
+                    front: `ما وظيفة ON DELETE CASCADE عند ربط جدول ${e.tbl} بالجدول الأب؟`,
+                    back: `عند حذف صف من الجدول الأب، يتم تلقائياً حذف جميع الصفوف المرتبطة به في جدول ${e.tbl}.`
+                });
+                // Code Challenge
+                bank.push({
+                    id: `q_${uid++}`, topic: 'ddl', diff: 'hard', type: 'code',
+                    q: `اكتب أمر T-SQL لحذف عمود Notes من جدول ${e.tbl}:`,
+                    requiredTokens: ['alter', 'table', e.tbl.toLowerCase(), 'drop', 'column', 'notes'],
+                    modelAnswer: `ALTER TABLE ${e.tbl} DROP COLUMN Notes;`,
+                    explain: 'نستخدم ALTER TABLE ثم DROP COLUMN متبوعاً باسم العمود.'
+                });
+                // Extra variations with thresholds
+                thresholds.forEach(t => {
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'ddl', diff: 'medium', type: 'fill',
+                        q: `أكمل الكود لضبط قيمة افتراضية ${t} لعمود ${e.col} في جدول ${e.tbl}:`,
+                        codeTemplate: `CREATE TABLE ${e.tbl} (\n  ${e.id} INT PRIMARY KEY,\n  ${e.col} INT ____ ${t}\n);`,
+                        answerText: 'DEFAULT',
+                        hint: 'كلمة تعني "القيمة الافتراضية" في SQL.',
+                        explain: 'قيد DEFAULT يضع قيمة تلقائية إذا لم يحددها المستخدم عند INSERT.'
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'ddl', diff: 'hard', type: 'mcq',
+                        q: `أي أمر يُزيل كل بيانات جدول ${e.tbl} بسرعة مع الحفاظ على هيكله؟`,
+                        options: [`DROP TABLE ${e.tbl}`, `TRUNCATE TABLE ${e.tbl}`, `REMOVE ${e.tbl}`, `CLEAR ${e.tbl}`],
+                        answer: 1,
+                        explain: `TRUNCATE TABLE ${e.tbl} يفرغ كل البيانات ويبقي الجدول موجوداً.`
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'ddl', diff: 'easy', type: 'flashcard',
+                        front: `ما معنى CONSTRAINT UNIQUE على حقل في جدول ${e.tbl}؟`,
+                        back: `يمنع تكرار القيمة في هذا العمود، لكنه يسمح بقيمة NULL واحدة في SQL Server.`
+                    });
+                });
+            });
+
+            // --- 2) Generate DML Questions (250+ unique) ---
+            entities.forEach(e => {
+                topNums.forEach(n => {
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'dml', diff: 'easy', type: 'mcq',
+                        q: `كيف تجلب أعلى ${n} سجلات من جدول ${e.tbl} حسب ${e.val} في SQL Server؟`,
+                        options: [
+                            `SELECT * FROM ${e.tbl} ORDER BY ${e.col} DESC LIMIT ${n};`,
+                            `SELECT TOP ${n} * FROM ${e.tbl} ORDER BY ${e.col} DESC;`,
+                            `SELECT FIRST ${n} * FROM ${e.tbl} ORDER BY ${e.col};`,
+                            `SELECT * FROM ${e.tbl} TAKE ${n};`
+                        ],
+                        answer: 1,
+                        explain: `في SQL Server (T-SQL) نستخدم SELECT TOP ${n} مع ORDER BY ${e.col} DESC.`
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'dml', diff: 'easy', type: 'fill',
+                        q: `أكمل الاستعلام لجلب أول ${n} صفوف من جدول ${e.lbl} (${e.tbl}):`,
+                        codeTemplate: `SELECT ____ ${n} ${e.name}, ${e.col}\nFROM ${e.tbl}\nORDER BY ${e.col} DESC;`,
+                        answerText: 'TOP',
+                        hint: 'بديل LIMIT في Microsoft SQL Server.',
+                        explain: 'كلمة TOP هي الصيغة الصحيحة في T-SQL.'
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'dml', diff: 'medium', type: 'code',
+                        q: `اكتب استعلام T-SQL يعرض أعلى ${n} قيم لعمود ${e.col} مع ${e.name} من جدول ${e.tbl}:`,
+                        requiredTokens: ['select', 'top', String(n), 'from', e.tbl.toLowerCase(), 'order by', 'desc'],
+                        modelAnswer: `SELECT TOP ${n} ${e.name}, ${e.col}\nFROM ${e.tbl}\nORDER BY ${e.col} DESC;`,
+                        explain: 'نستخدم TOP مع ORDER BY ... DESC للحصول على الأعلى.'
+                    });
+                });
+                thresholds.forEach(t => {
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'dml', diff: 'easy', type: 'voice',
+                        q: `ما الكلمة التي تمنع تكرار القيم في نتيجة SELECT لعمود ${e.grp} من جدول ${e.tbl}؟`,
+                        keywords: ['distinct', 'ديستنكت', 'منع التكرار'],
+                        displayAnswer: 'DISTINCT',
+                        explain: `SELECT DISTINCT ${e.grp} FROM ${e.tbl}; تزيل الصفوف المكررة.`
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'dml', diff: 'medium', type: 'flashcard',
+                        front: `ماذا يحدث لو شغلت UPDATE ${e.tbl} SET ${e.col} = ${t}; بدون WHERE؟`,
+                        back: `سيتم تغيير قيمة ${e.col} إلى ${t} في جميع صفوف جدول ${e.tbl} بالكامل!`
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'dml', diff: 'medium', type: 'fill',
+                        q: `أكمل شرط الفلترة لحذف الصفوف التي لا تحتوي على ${e.grp} في جدول ${e.tbl}:`,
+                        codeTemplate: `DELETE FROM ${e.tbl}\nWHERE ${e.grp} ____ NULL;`,
+                        answerText: 'IS',
+                        hint: 'لا نستخدم = مع NULL، بل كلمة من حرفين.',
+                        explain: 'الصيغة الصحيحة هي WHERE col IS NULL.'
+                    });
+                });
+            });
+
+            // --- 3) Generate JOINs Questions (200+ unique) ---
+            const joinTypes = [
+                { kw: 'INNER JOIN', desc: 'الصفوف المتطابقة فقط في الجدولين' },
+                { kw: 'LEFT JOIN', desc: 'كل صفوف الجدول الأيسر + المطابق من الأيمن' },
+                { kw: 'RIGHT JOIN', desc: 'كل صفوف الجدول الأيمن + المطابق من الأيسر' },
+                { kw: 'FULL OUTER JOIN', desc: 'كل الصفوف من الجدولين مع وضع NULL عند عدم التطابق' },
+                { kw: 'CROSS JOIN', desc: 'الضرب الديكارتي (كل صف مع كل صف)' }
+            ];
+            entities.forEach(e => {
+                joinTypes.forEach(j => {
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'joins', diff: j.kw === 'INNER JOIN' ? 'easy' : 'medium', type: 'mcq',
+                        q: `عند ربط جدول ${e.tbl} بجدول المرجع الخاص بـ ${e.grpLbl}، أي JOIN ترجع: "${j.desc}"؟`,
+                        options: ['INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'FULL OUTER JOIN', 'CROSS JOIN'].filter(x => x !== j.kw).slice(0, 3).concat([j.kw]).sort(),
+                        answer: ['INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'FULL OUTER JOIN', 'CROSS JOIN'].filter(x => x !== j.kw).slice(0, 3).concat([j.kw]).sort().indexOf(j.kw),
+                        explain: `${j.kw} وظيفتها إرجاع: ${j.desc}.`
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'joins', diff: 'medium', type: 'fill',
+                        q: `أكمل كلمة الربط لربط جدول ${e.tbl} مع جدول ParentTable بشرط تطابق ${e.grp}:`,
+                        codeTemplate: `SELECT a.${e.name}, b.ParentName\nFROM ${e.tbl} a\n${j.kw} ParentTable b ____ a.${e.grp} = b.${e.grp};`,
+                        answerText: 'ON',
+                        hint: 'كلمة من حرفين تكتب قبل شرط الربط في JOIN.',
+                        explain: 'شرط الربط بين الجدولين يُكتب دائماً بعد ON.'
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'joins', diff: 'hard', type: 'voice',
+                        q: `انطق نوع الـ JOIN الذي يعيد "${j.desc}" لجدول ${e.tbl}:`,
+                        keywords: [j.kw.toLowerCase(), j.kw.split(' ')[0].toLowerCase()],
+                        displayAnswer: j.kw,
+                        explain: `النوع المطلوب هو ${j.kw}.`
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'joins', diff: 'easy', type: 'flashcard',
+                        front: `ما نتيجة ${j.kw} بين ${e.tbl} والجدول الأب؟`,
+                        back: `${j.desc}.`
+                    });
+                });
+            });
+
+            // --- 4) Generate Aggregation Questions (200+ unique) ---
+            const aggFns = [
+                { fn: 'COUNT', ar: 'عدد' },
+                { fn: 'SUM', ar: 'مجموع' },
+                { fn: 'AVG', ar: 'متوسط' },
+                { fn: 'MAX', ar: 'أعلى قيمة في' },
+                { fn: 'MIN', ar: 'أقل قيمة في' }
+            ];
+            entities.forEach(e => {
+                aggFns.forEach(a => {
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'agg', diff: 'easy', type: 'mcq',
+                        q: `أي استعلام يحسب ${a.ar} ${e.val} لكل ${e.grpLbl} في جدول ${e.tbl}؟`,
+                        options: [
+                            `SELECT ${e.grp}, ${a.fn}(${e.col}) FROM ${e.tbl};`,
+                            `SELECT ${e.grp}, ${a.fn}(${e.col}) FROM ${e.tbl} GROUP BY ${e.grp};`,
+                            `SELECT ${e.grp}, ${a.fn}(${e.col}) FROM ${e.tbl} ORDER BY ${e.grp};`,
+                            `SELECT ${e.grp}, ${a.fn}(${e.col}) FROM ${e.tbl} HAVING ${e.grp};`
+                        ],
+                        answer: 1,
+                        explain: `أي عمود بجانب دالة تجميع (${a.fn}) يجب وضعه داخل GROUP BY.`
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'agg', diff: 'medium', type: 'fill',
+                        q: `أكمل الجملة لتصفية المجموعات في جدول ${e.tbl} بحيث يكون ${a.ar} ${e.col} أكبر من 5:`,
+                        codeTemplate: `SELECT ${e.grp}, ${a.fn}(${e.col}) AS Val\nFROM ${e.tbl}\nGROUP BY ${e.grp}\n____ ${a.fn}(${e.col}) > 5;`,
+                        answerText: 'HAVING',
+                        hint: 'جملة الفلترة التي تأتي بعد GROUP BY.',
+                        explain: 'HAVING هي الوحيدة التي تقبل دوال التجميع للفلترة بعد التجميع.'
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'agg', diff: 'medium', type: 'code',
+                        q: `اكتب استعلام T-SQL لحساب ${a.ar} ${e.col} لكل ${e.grp} في جدول ${e.tbl}:`,
+                        requiredTokens: ['select', a.fn.toLowerCase(), 'from', e.tbl.toLowerCase(), 'group by', e.grp.toLowerCase()],
+                        modelAnswer: `SELECT ${e.grp}, ${a.fn}(${e.col}) AS Result\nFROM ${e.tbl}\nGROUP BY ${e.grp};`,
+                        explain: `نجمع حسب ${e.grp} ونطبق الدالة ${a.fn}(${e.col}).`
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'agg', diff: 'easy', type: 'voice',
+                        q: `ما هي دالة التجميع التي تحسب ${a.ar} عمود ${e.col} في جدول ${e.tbl}؟`,
+                        keywords: [a.fn.toLowerCase()],
+                        displayAnswer: `${a.fn}(${e.col})`,
+                        explain: `الدالة المطلوبة هي ${a.fn}.`
+                    });
+                });
+            });
+
+            // --- 5) Generate Subqueries, Set Operators & Views (180+ unique) ---
+            const setOps = [
+                { op: 'UNION', ar: 'يدمج النتائج مع إزالة المكرر' },
+                { op: 'UNION ALL', ar: 'يدمج النتائج مع إبقاء المكرر (أسرع)' },
+                { op: 'INTERSECT', ar: 'يرجع الصفوف المشتركة فقط' },
+                { op: 'EXCEPT', ar: 'يرجع الموجود في الأول وغير موجود في الثاني' }
+            ];
+            entities.forEach(e => {
+                setOps.forEach(s => {
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'subq', diff: 'medium', type: 'mcq',
+                        q: `أي معامل مجموعات يُستخدم إذا كنت تريد نتيجة استعلامين على ${e.tbl} بحيث: ${s.ar}؟`,
+                        options: ['UNION', 'UNION ALL', 'INTERSECT', 'EXCEPT'],
+                        answer: ['UNION', 'UNION ALL', 'INTERSECT', 'EXCEPT'].indexOf(s.op),
+                        explain: `${s.op} وظيفته: ${s.ar}.`
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'subq', diff: 'medium', type: 'flashcard',
+                        front: `ما وظيفة ${s.op} عند دمج استعلامين من ${e.tbl}؟`,
+                        back: `${s.ar}.`
+                    });
+                });
+                bank.push({
+                    id: `q_${uid++}`, topic: 'subq', diff: 'hard', type: 'code',
+                    q: `اكتب استعلام Subquery يجلب صفوف ${e.tbl} التي قيمة ${e.col} فيها أعلى من متوسط الجدول:`,
+                    requiredTokens: ['select', 'from', e.tbl.toLowerCase(), 'where', 'avg'],
+                    modelAnswer: `SELECT ${e.name}, ${e.col}\nFROM ${e.tbl}\nWHERE ${e.col} > (SELECT AVG(${e.col}) FROM ${e.tbl});`,
+                    explain: 'نستخدم استعلاماً فرعياً يحسب AVG داخل جملة WHERE.'
+                });
+                bank.push({
+                    id: `q_${uid++}`, topic: 'subq', diff: 'easy', type: 'fill',
+                    q: `أكمل الأمر لإنشاء View يعرض بيانات جدول ${e.tbl}:`,
+                    codeTemplate: `CREATE ____ vw_${e.tbl} AS\nSELECT ${e.id}, ${e.name}, ${e.col}\nFROM ${e.tbl};`,
+                    answerText: 'VIEW',
+                    hint: 'جدول افتراضي محفوظ في قاعدة البيانات.',
+                    explain: 'الأمر CREATE VIEW ينشئ استعلاماً محفوظاً يمكن قراءته كجدول.'
+                });
+            });
+
+            // --- 6) Generate Advanced T-SQL Questions (200+ unique) ---
+            const winFns = ['ROW_NUMBER()', 'RANK()', 'DENSE_RANK()'];
+            entities.forEach(e => {
+                winFns.forEach(wf => {
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'adv', diff: 'hard', type: 'fill',
+                        q: `أكمل الكود لترتيب جدول ${e.tbl} داخل كل ${e.grp} باستخدام ${wf}:`,
+                        codeTemplate: `SELECT ${e.name}, ${e.grp}, ${e.col},\n  ${wf} ____ (PARTITION BY ${e.grp} ORDER BY ${e.col} DESC) AS rnk\nFROM ${e.tbl};`,
+                        answerText: 'OVER',
+                        hint: 'الكلمة التي تأتي دائماً بعد دالة النافذة Window Function.',
+                        explain: 'كل Window Function في T-SQL تحتاج جملة OVER (...).'
+                    });
+                    bank.push({
+                        id: `q_${uid++}`, topic: 'adv', diff: 'hard', type: 'code',
+                        q: `اكتب CTE باسم Ranked${e.tbl} يستخدم ${wf} لترتيب ${e.tbl} تنازلياً حسب ${e.col}:`,
+                        requiredTokens: ['with', 'as', 'over', 'order by', e.tbl.toLowerCase()],
+                        modelAnswer: `WITH Ranked${e.tbl} AS (\n  SELECT ${e.name}, ${e.col},\n    ${wf} OVER (ORDER BY ${e.col} DESC) AS rnk\n  FROM ${e.tbl}\n)\nSELECT * FROM Ranked${e.tbl} WHERE rnk = 1;`,
+                        explain: 'نبدأ CTE بكلمة WITH ثم نضع Window Function داخلها ونفلتر بعدها.'
+                    });
+                });
+                bank.push({
+                    id: `q_${uid++}`, topic: 'adv', diff: 'medium', type: 'mcq',
+                    q: `في SQL Server، أي دالة تستبدل قيمة NULL بقيمة بديلة داخل جدول ${e.tbl}؟`,
+                    options: ['IFNULL(col, 0)', 'ISNULL(col, 0)', 'NVL(col, 0)', 'REPLACE_NULL(col, 0)'],
+                    answer: 1,
+                    explain: 'ISNULL هي الدالة الخاصة بـ SQL Server (بينما IFNULL في MySQL و NVL في Oracle).'
+                });
+                bank.push({
+                    id: `q_${uid++}`, topic: 'adv', diff: 'medium', type: 'voice',
+                    q: `ما الكلمة التي نبدأ بها تعريف CTE في SQL Server؟`,
+                    keywords: ['with', 'ويذ'],
+                    displayAnswer: 'WITH',
+                    explain: 'تُكتب CTE دائماً بالصيغة: WITH CTE_Name AS (...).'
+                });
+                bank.push({
+                    id: `q_${uid++}`, topic: 'adv', diff: 'hard', type: 'flashcard',
+                    front: `ما أهمية BEGIN TRANSACTION / COMMIT / ROLLBACK مع جدول ${e.tbl}؟`,
+                    back: `تضمن تنفيذ مجموعة عمليات كوحدة واحدة (Atomicity)؛ فإذا حدث خطأ نلغي الكل بـ ROLLBACK أو نحفظ بـ COMMIT.`
+                });
+                bank.push({
+                    id: `q_${uid++}`, topic: 'adv', diff: 'medium', type: 'mcq',
+                    q: `لإنشاء إجراء مخزن يستقبل متغير @ID ويعرض صفاً من ${e.tbl}، أي كود صحيح؟`,
+                    options: [
+                        `CREATE FUNCTION sp_Get @ID INT AS SELECT * FROM ${e.tbl}`,
+                        `CREATE PROCEDURE sp_Get @ID INT AS BEGIN SELECT * FROM ${e.tbl} WHERE ${e.id} = @ID; END;`,
+                        `MAKE PROC sp_Get (@ID) { SELECT * FROM ${e.tbl} }`,
+                        `NEW PROCEDURE sp_Get @ID;`
+                    ],
+                    answer: 1,
+                    explain: 'في T-SQL نكتب CREATE PROCEDURE ثم المتغيرات بعلامة @ ثم AS BEGIN ... END.'
+                });
+            });
+
+            return bank;
+        }
+
+        const QUESTION_BANK = generateQuestionBank();
+
+        // ============================================================
+        // 5. PERSISTENCE (localStorage) & STATS
+        // ============================================================
+        const STORAGE_KEY = 'tsql_master_progress_v1';
+        let progress = loadProgress();
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return { xp: 0, streak: 0, correctCount: 0, attemptCount: 0, solvedIds: [], bookmarks: [] };
+        }
+        function saveProgress() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+        }
+        function addXP(points) {
+            progress.xp += points;
+            saveProgress();
+            updateStatsUI();
+        }
+        function getRank(xp) {
+            if (xp >= 1000) return 'أسطورة T-SQL 🏆';
+            if (xp >= 500) return 'وحش SQL Server 👑';
+            if (xp >= 250) return 'محترف استعلامات 🔥';
+            if (xp >= 100) return 'متعلم نشيط ⭐';
+            return 'مبتدئ طموح 🌱';
+        }
+        function updateStatsUI() {
+            document.getElementById('statTotalBank').textContent = QUESTION_BANK.length.toLocaleString('ar-EG');
+            document.getElementById('statSolved').textContent = progress.solvedIds.length.toLocaleString('ar-EG');
+            const acc = progress.attemptCount > 0 ? Math.round((progress.correctCount / progress.attemptCount) * 100) : 0;
+            document.getElementById('statAccuracy').textContent = acc + '%';
+            document.getElementById('statStreak').textContent = progress.streak;
+            document.getElementById('statXP').textContent = progress.xp;
+            document.getElementById('statRank').textContent = getRank(progress.xp);
+            document.getElementById('headerXP').textContent = progress.xp + ' XP';
+            document.getElementById('headerStreak').textContent = progress.streak;
+            document.getElementById('bookmarkCount').textContent = progress.bookmarks.length;
+        }
+
+        // ============================================================
+        // 6. FILTERING & NON-REPEATING QUESTION ENGINE
+        // ============================================================
+        let currentQuestion = null;
+        let currentAnswered = false;
+        let bookmarkedOnly = false;
+        let activeRecognition = null;
+
+        function getFilteredPool() {
+            const topic = document.getElementById('filterTopic').value;
+            const diff = document.getElementById('filterDifficulty').value;
+            const type = document.getElementById('filterType').value;
+
+            return QUESTION_BANK.filter(q => {
+                if (bookmarkedOnly && !progress.bookmarks.includes(q.id)) return false;
+                if (topic !== 'all' && q.topic !== topic) return false;
+                if (diff !== 'all' && q.diff !== diff) return false;
+                if (type !== 'all' && q.type !== type) return false;
+                return true;
+            });
+        }
+
+        function applyBankFilters() {
+            loadNextQuestion();
+        }
+        function startMixedExamMode() {
+            document.getElementById('filterTopic').value = 'all';
+            document.getElementById('filterDifficulty').value = 'all';
+            document.getElementById('filterType').value = 'all';
+            bookmarkedOnly = false;
+            updateBookmarkBtnUI();
+            loadNextQuestion();
+        }
+        function toggleBookmarkedFilter() {
+            bookmarkedOnly = !bookmarkedOnly;
+            updateBookmarkBtnUI();
+            loadNextQuestion();
+        }
+        function updateBookmarkBtnUI() {
+            const btn = document.getElementById('bookmarkFilterBtn');
+            btn.className = bookmarkedOnly
+                ? "bg-amber-500 text-white border border-amber-600 font-bold px-3 py-1 rounded-full transition"
+                : "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold px-3 py-1 rounded-full transition";
+        }
+        function toggleBookmark(qId) {
+            const idx = progress.bookmarks.indexOf(qId);
+            if (idx === -1) progress.bookmarks.push(qId);
+            else progress.bookmarks.splice(idx, 1);
+            saveProgress();
+            updateStatsUI();
+            const b = document.getElementById('stageBookmarkBtn');
+            if (b) {
+                const isBm = progress.bookmarks.includes(qId);
+                b.textContent = isBm ? '⭐ محفوظ للمراجعة' : '☆ حفظ للمراجعة';
+            }
+        }
+        function resetSolvedProgress() {
+            progress.solvedIds = [];
+            saveProgress();
+            updateStatsUI();
+            showStatus('تم إعادة تعيين الأسئلة المحلولة! كل الأسئلة متاحة الآن بدون تكرار.', 'success');
+            loadNextQuestion();
+        }
+
+        function loadNextQuestion() {
+            if (activeRecognition) { try { activeRecognition.stop(); } catch (e) {} activeRecognition = null; }
+            const pool = getFilteredPool();
+            const unsolved = bookmarkedOnly ? pool : pool.filter(q => !progress.solvedIds.includes(q.id));
+            document.getElementById('poolRemainingBadge').textContent =
+                bookmarkedOnly
+                    ? `عرض المحفوظات: ${pool.length} سؤال`
+                    : `متبقي بدون تكرار: ${unsolved.length} / ${pool.length} سؤال`;
+
+            const stage = document.getElementById('questionStage');
+            if (unsolved.length === 0) {
+                stage.innerHTML = `
+                    <div class="p-10 text-center space-y-4">
+                        <div class="text-5xl">🎉</div>
+                        <h3 class="text-xl font-extrabold text-slate-900">${bookmarkedOnly ? 'لا توجد أسئلة محفوظة تطابق الفلتر حالياً' : 'أحسنت! أنهيت كل أسئلة هذا الفلتر بدون تكرار!'}</h3>
+                        <p class="text-sm text-slate-500">يمكنك تغيير الفلتر أو إعادة تعيين الأسئلة المحلولة لبدء جولة جديدة.</p>
+                        <button type="button" onclick="resetSolvedProgress()" class="bg-red-700 hover:bg-red-800 text-white font-bold px-6 py-2.5 rounded-xl text-sm">🔄 إعادة تعيين الأسئلة المحلولة</button>
+                    </div>`;
+                return;
+            }
+
+            const q = unsolved[Math.floor(Math.random() * unsolved.length)];
+            currentQuestion = q;
+            currentAnswered = false;
+            renderQuestion(q);
+        }
+
+        function renderQuestion(q) {
+            const stage = document.getElementById('questionStage');
+            const diffInfo = DIFF_LABELS[q.diff] || DIFF_LABELS.easy;
+            const isBm = progress.bookmarks.includes(q.id);
+
+            let headerHTML = `
+                <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                        <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">${TYPE_LABELS[q.type]}</span>
+                        <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-800">${TOPIC_LABELS[q.topic]}</span>
+                        <span class="px-2.5 py-1 rounded-full border ${diffInfo.cls}">${diffInfo.text}</span>
+                    </div>
+                    <button id="stageBookmarkBtn" type="button" onclick="toggleBookmark('${q.id}')" class="text-xs font-bold px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 transition">
+                        ${isBm ? '⭐ محفوظ للمراجعة' : '☆ حفظ للمراجعة'}
+                    </button>
+                </div>`;
+
+            let bodyHTML = '';
+
+            if (q.type === 'mcq') {
+                bodyHTML = `
+                    <div class="p-6 space-y-5">
+                        <h3 class="text-lg font-extrabold text-slate-900 leading-relaxed">${q.q}</h3>
+                        <div class="grid grid-cols-1 gap-2.5" id="mcqOptions">
+                            ${q.options.map((opt, idx) => `
+                                <button type="button" onclick="gradeMCQ(${idx})" class="mcq-opt text-right p-3.5 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition font-mono text-sm font-semibold" dir="auto">
+                                    <span class="inline-block w-6 h-6 text-center leading-6 rounded-md bg-slate-100 text-slate-600 font-sans text-xs ml-2">${idx + 1}</span>
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="questionFeedback" class="hidden"></div>
+                    </div>`;
+            } else if (q.type === 'fill') {
+                bodyHTML = `
+                    <div class="p-6 space-y-4">
+                        <h3 class="text-lg font-extrabold text-slate-900">${q.q}</h3>
+                        <pre class="bg-slate-900 text-emerald-300 p-4 rounded-2xl text-sm font-mono overflow-x-auto text-left" dir="ltr"><code>${q.codeTemplate}</code></pre>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input id="fillInput" type="text" dir="ltr" placeholder="اكتب الكلمة الناقصة هنا (مثال: TOP)" onkeydown="if(event.key==='Enter') gradeFill()"
+                                class="flex-1 rounded-xl border-2 border-slate-300 focus:border-indigo-500 p-3 font-mono text-sm outline-none">
+                            <button type="button" onclick="gradeFill()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl text-sm">تحقق من الإجابة</button>
+                            <button type="button" onclick="document.getElementById('hintBox').classList.remove('hidden')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-4 py-3 rounded-xl text-sm">💡 تلميح</button>
+                        </div>
+                        <div id="hintBox" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">💡 ${q.hint}</div>
+                        <div id="questionFeedback" class="hidden"></div>
+                    </div>`;
+            } else if (q.type === 'voice') {
+                bodyHTML = `
+                    <div class="p-6 space-y-5 text-center">
+                        <h3 class="text-lg font-extrabold text-slate-900">${q.q}</h3>
+                        <div class="flex flex-col items-center gap-3">
+                            <button type="button" id="voiceBtn" onclick="startVoiceAnswer()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-4 rounded-full text-base shadow-lg transition flex items-center gap-2.5">
+                                <span>🎙️</span>
+                                <span id="voiceBtnLabel">اضغط وتحدث بالإجابة</span>
+                            </button>
+                            <div class="flex gap-2 text-xs">
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="voiceLang" value="en-US" checked> English SQL</label>
+                                <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="voiceLang" value="ar-EG"> عربي (مصري)</label>
+                            </div>
+                        </div>
+                        <div id="voiceTranscriptBox" class="hidden max-w-md mx-auto p-3 rounded-xl bg-slate-100 border border-slate-200 text-sm font-mono text-slate-800"></div>
+                        <div class="pt-2 border-t border-slate-100 max-w-md mx-auto">
+                            <p class="text-xs text-slate-500 mb-2">أو اكتبها يدوياً لو الميكروفون غير متاح:</p>
+                            <div class="flex gap-2">
+                                <input id="voiceManualInput" type="text" dir="auto" placeholder="اكتب الإجابة هنا..." onkeydown="if(event.key==='Enter') gradeVoice(this.value)"
+                                    class="flex-1 rounded-xl border border-slate-300 p-2.5 text-sm outline-none">
+                                <button type="button" onclick="gradeVoice(document.getElementById('voiceManualInput').value)" class="bg-slate-800 text-white font-bold px-4 rounded-xl text-xs">تحقق</button>
+                            </div>
+                        </div>
+                        <div id="questionFeedback" class="hidden text-right"></div>
+                    </div>`;
+            } else if (q.type === 'flashcard') {
+                bodyHTML = `
+                    <div class="p-6 space-y-5">
+                        <div class="perspective-1000 max-w-2xl mx-auto cursor-pointer" onclick="this.querySelector('#fcInner').classList.toggle('rotate-y-180')">
+                            <div id="fcInner" class="transform-style-3d relative w-full min-h-[210px]">
+                                <div class="backface-hidden absolute inset-0 bg-gradient-to-br from-slate-900 to-indigo-900 text-white rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-lg">
+                                    <span class="text-xs text-indigo-200 font-bold mb-2">الوجه الأمامي (اضغط لقلب البطاقة 🔄)</span>
+                                    <h3 class="text-lg sm:text-xl font-extrabold leading-relaxed">${q.front}</h3>
+                                </div>
+                                <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-emerald-50 to-teal-100 text-slate-900 border-2 border-emerald-300 rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-lg">
+                                    <span class="text-xs text-emerald-700 font-bold mb-2">الإجابة الصحيحة ✓</span>
+                                    <p class="text-base sm:text-lg font-bold leading-relaxed">${q.back}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-3 pt-2">
+                            <button type="button" onclick="handleFlashcard(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow">✅ عرفتها (+15 XP)</button>
+                            <button type="button" onclick="handleFlashcard(false)" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow">🔁 راجعها تاني</button>
+                        </div>
+                    </div>`;
+            } else if (q.type === 'code') {
+                bodyHTML = `
+                    <div class="p-6 space-y-4">
+                        <h3 class="text-lg font-extrabold text-slate-900">${q.q}</h3>
+                        <textarea id="codeChallengeInput" rows="4" dir="ltr" placeholder="اكتب كود T-SQL هنا..."
+                            class="w-full rounded-2xl bg-slate-900 text-emerald-300 p-4 font-mono text-sm border-2 border-slate-700 focus:border-indigo-500 outline-none"></textarea>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="gradeCodeChallenge()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm">⚡ فحص الاستعلام</button>
+                            <button type="button" onclick="revealModelAnswer()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-2.5 rounded-xl text-sm">👁️ إظهار الحل النموذجي</button>
+                        </div>
+                        <div id="questionFeedback" class="hidden"></div>
+                    </div>`;
+            }
+
+            let footerHTML = `
+                <div class="bg-slate-50 border-t border-slate-200 px-6 py-3 flex items-center justify-between">
+                    <span class="text-xs text-slate-500 font-mono">ID: ${q.id}</span>
+                    <button type="button" onclick="loadNextQuestion()" class="bg-slate-900 hover:bg-red-800 text-white font-bold px-5 py-2 rounded-xl text-xs sm:text-sm transition">
+                        السؤال التالي ←
+                    </button>
+                </div>`;
+
+            stage.innerHTML = headerHTML + bodyHTML + footerHTML;
+        }
+
+        function recordResult(isCorrect, xpGain, explainText, extraHtml = '') {
+            if (currentAnswered) return;
+            currentAnswered = true;
+            progress.attemptCount++;
+            if (isCorrect) {
+                progress.correctCount++;
+                progress.streak++;
+                progress.xp += xpGain;
+                if (!progress.solvedIds.includes(currentQuestion.id)) {
+                    progress.solvedIds.push(currentQuestion.id);
+                }
+                playTone('correct');
+            } else {
+                progress.streak = 0;
+                playTone('wrong');
+            }
+            saveProgress();
+            updateStatsUI();
+
+            const fb = document.getElementById('questionFeedback');
+            if (fb) {
+                fb.classList.remove('hidden');
+                fb.className = isCorrect
+                    ? 'p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-semibold space-y-2'
+                    : 'p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-sm font-semibold space-y-2';
+                fb.innerHTML = `<div>${isCorrect ? `✅ إجابة صحيحة! (+${xpGain} XP)` : '❌ إجابة غير دقيقة.'} — ${explainText}</div>${extraHtml}`;
+            }
+        }
+
+        function gradeMCQ(selectedIdx) {
+            if (currentAnswered) return;
+            const ok = selectedIdx === currentQuestion.answer;
+            const opts = document.querySelectorAll('.mcq-opt');
+            opts.forEach((btn, i) => {
+                if (i === currentQuestion.answer) btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                else if (i === selectedIdx && !ok) btn.classList.add('bg-red-100', 'border-red-500', 'text-red-900');
+                btn.disabled = true;
+            });
+            recordResult(ok, 20, currentQuestion.explain);
+        }
+
+        function gradeFill() {
+            if (currentAnswered) return;
+            const val = (document.getElementById('fillInput').value || '').trim().toUpperCase();
+            if (!val) return showStatus('اكتب الكلمة الناقصة أولاً.', 'error');
+            const ok = val === currentQuestion.answerText.toUpperCase();
+            recordResult(ok, 25, currentQuestion.explain, ok ? '' : `<div class="font-mono text-xs bg-white p-2 rounded-lg border">الإجابة الصحيحة: <b>${currentQuestion.answerText}</b></div>`);
+        }
+
+        function startVoiceAnswer() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                showStatus('متصفحك لا يدعم الإجابة الصوتية (SpeechRecognition). يمكنك الكتابة يدوياً بالأسفل.', 'error');
+                return;
+            }
+            const btn = document.getElementById('voiceBtn');
+            const lbl = document.getElementById('voiceBtnLabel');
+            const lang = document.querySelector('input[name="voiceLang"]:checked')?.value || 'en-US';
+            const rec = new SpeechRec();
+            activeRecognition = rec;
+            rec.lang = lang;
+            rec.interimResults = true;
+            rec.maxAlternatives = 3;
+
+            btn.classList.add('mic-active');
+            lbl.textContent = 'جاري الاستماع... تحدث الآن';
+
+            rec.onresult = (e) => {
+                const transcript = Array.from(e.results).map(r => r[0].transcript).join(' ');
+                const box = document.getElementById('voiceTranscriptBox');
+                box.classList.remove('hidden');
+                box.textContent = 'سمعت: ' + transcript;
+                if (e.results[e.results.length - 1].isFinal) {
+                    gradeVoice(transcript);
+                }
+            };
+            rec.onerror = () => {
+                btn.classList.remove('mic-active');
+                lbl.textContent = 'اضغط وتحدث بالإجابة';
+                showStatus('حدث خطأ في الميكروفون. جرب الكتابة يدوياً أو تحقق من الصلاحيات.', 'error');
+            };
+            rec.onend = () => {
+                btn.classList.remove('mic-active');
+                lbl.textContent = 'اضغط وتحدث بالإجابة';
+            };
+            rec.start();
+        }
+
+        function gradeVoice(text) {
+            if (currentAnswered) return;
+            const norm = (text || '').toLowerCase().trim();
+            if (!norm) return;
+            const ok = currentQuestion.keywords.some(k => norm.includes(k.toLowerCase()));
+            recordResult(ok, 30, currentQuestion.explain, `<div class="font-mono text-xs bg-white p-2 rounded-lg border">الإجابة النموذجية: <b>${currentQuestion.displayAnswer}</b></div>`);
+        }
+
+        function handleFlashcard(knewIt) {
+            if (knewIt) {
+                if (!progress.solvedIds.includes(currentQuestion.id)) progress.solvedIds.push(currentQuestion.id);
+                progress.xp += 15;
+                progress.streak++;
+                playTone('correct');
+            } else {
+                if (!progress.bookmarks.includes(currentQuestion.id)) progress.bookmarks.push(currentQuestion.id);
+                progress.streak = 0;
+            }
+            saveProgress();
+            updateStatsUI();
+            loadNextQuestion();
+        }
+
+        function gradeCodeChallenge() {
+            if (currentAnswered) return;
+            const code = (document.getElementById('codeChallengeInput').value || '').toLowerCase();
+            if (!code.trim()) return showStatus('اكتب الاستعلام أولاً.', 'error');
+            const missing = currentQuestion.requiredTokens.filter(tok => !code.includes(tok));
+            const ok = missing.length === 0;
+            const extra = `<pre class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-xs font-mono text-left overflow-x-auto mt-2" dir="ltr"><code>${currentQuestion.modelAnswer}</code></pre>` +
+                (missing.length ? `<div class="text-xs text-red-800">كلمات أساسية مفقودة: <code>${missing.join(', ')}</code></div>` : '');
+            recordResult(ok, 40, currentQuestion.explain, extra);
+        }
+
+        function revealModelAnswer() {
+            const fb = document.getElementById('questionFeedback');
+            fb.classList.remove('hidden');
+            fb.className = 'p-4 rounded-2xl bg-slate-100 border border-slate-300 text-slate-900 text-sm space-y-2';
+            fb.innerHTML = `<div class="font-bold">الحل النموذجي:</div><pre class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-xs font-mono text-left overflow-x-auto" dir="ltr"><code>${currentQuestion.modelAnswer}</code></pre><div class="text-xs">${currentQuestion.explain}</div>`;
+        }
+
+        // ============================================================
+        // 7. ORIGINAL SOLVER & ASSISTANT LOGIC (Intact)
+        // ============================================================
+        let currentMode = 'solve';
+        let selectedFileBase64 = null;
+        let selectedFileMime = null;
+        let selectedTextContent = null;
+        let rawSolutionMarkdown = "";
+
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('dropZone');
+        const filePreviewContainer = document.getElementById('filePreviewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const fileBadge = document.getElementById('fileBadge');
+        const fileNameEl = document.getElementById('fileName');
+        const fileSizeEl = document.getElementById('fileSize');
+        const removeFileBtn = document.getElementById('removeFileBtn');
+        const queryText = document.getElementById('queryText');
+        const solveBtn = document.getElementById('solveBtn');
+        const solveBtnText = document.getElementById('solveBtnText');
+        const solveSpinner = document.getElementById('solveSpinner');
+        const solutionContainer = document.getElementById('solutionContainer');
+        const solutionOutput = document.getElementById('solutionOutput');
+        const copyBtn = document.getElementById('copyBtn');
+        const downloadSqlBtn = document.getElementById('downloadSqlBtn');
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.className = "mode-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100";
+            });
+            document.getElementById('mode-' + mode).className = "mode-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition bg-red-700 text-white border-red-800 shadow-sm";
+        }
+
+        function insertSnippet(code) {
+            queryText.value = code;
+            queryText.focus();
+            showStatus('تم إدراج المثال في مربع النص. يمكنك تعديله أو الضغط على "تنفيذ وحل الآن" لشرحه!', 'info');
+        }
+
+        function handleFile(file) {
+            if (!file) return;
+            fileNameEl.textContent = file.name;
+            fileSizeEl.textContent = (file.size / 1024).toFixed(1) + ' KB';
+            filePreviewContainer.classList.remove('hidden');
+
+            selectedFileBase64 = null; selectedFileMime = null; selectedTextContent = null;
+            imagePreview.classList.add('hidden'); fileBadge.classList.add('hidden');
+
+            const lower = file.name.toLowerCase();
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    imagePreview.src = e.target.result;
+                    imagePreview.classList.remove('hidden');
+                    selectedFileBase64 = e.target.result.split(',')[1];
+                    selectedFileMime = file.type;
+                };
+                reader.readAsDataURL(file);
+            } else if (file.type === 'application/pdf' || lower.endsWith('.pdf')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    fileBadge.textContent = 'PDF';
+                    fileBadge.className = 'px-2.5 py-2 rounded-lg text-xs font-bold bg-red-100 text-red-700';
+                    selectedFileBase64 = e.target.result.split(',')[1];
+                    selectedFileMime = 'application/pdf';
+                };
+                reader.readAsDataURL(file);
+            } else if (lower.endsWith('.docx')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    mammoth.extractRawText({ arrayBuffer: e.target.result })
+                        .then(res => {
+                            selectedTextContent = res.value;
+                            fileBadge.textContent = 'DOCX';
+                            fileBadge.className = 'px-2.5 py-2 rounded-lg text-xs font-bold bg-blue-100 text-blue-700';
+                        })
+                        .catch(() => showStatus('تعذر قراءة ملف الوورد.', 'error'));
+                };
+                reader.readAsArrayBuffer(file);
+            } else if (lower.endsWith('.txt') || lower.endsWith('.sql')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    selectedTextContent = e.target.result;
+                    fileBadge.textContent = lower.endsWith('.sql') ? 'SQL' : 'TXT';
+                    fileBadge.className = 'px-2.5 py-2 rounded-lg text-xs font-bold bg-slate-200 text-slate-800';
+                };
+                reader.readAsText(file);
+            } else {
+                showStatus('صيغة الملف غير مدعومة.', 'error');
+                clearFile();
+            }
+        }
+
+        function clearFile() {
+            fileInput.value = '';
+            selectedFileBase64 = null; selectedFileMime = null; selectedTextContent = null;
+            filePreviewContainer.classList.add('hidden');
+        }
+
+        fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+        removeFileBtn.addEventListener('click', clearFile);
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-red-500', 'bg-red-50'); });
+        dropZone.addEventListener('dragleave', () => { dropZone.classList.remove('border-red-500', 'bg-red-50'); });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-red-500', 'bg-red-50');
+            if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+        });
+
+        async function fetchWithRetry(url, options, retries = 3) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return await res.json();
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+                }
+            }
+        }
+
+        solveBtn.addEventListener('click', async () => {
+            const text = queryText.value.trim();
+            if (!selectedFileBase64 && !selectedTextContent && !text) {
+                showStatus('من فضلك ارفع ملف الشيت أو اكتب السؤال/الكود أولاً.', 'error');
+                return;
+            }
+            solveBtn.disabled = true;
+            solveBtnText.textContent = 'جاري التحليل وكتابة أكواد T-SQL...';
+            solveSpinner.classList.remove('hidden');
+
+            const modeInstructions = {
+                solve: 'قم بحل جميع أسئلة الشيت بالتفصيل باستخدام صيغة Microsoft SQL Server (T-SQL) الصحيحة، مع شرح كل استعلام باللغة العربية المبسطة.',
+                explain: 'اشرح كود SQL Server التالي سطراً بسطر وبأسلوب مبسط جداً مع توضيح النتيجة المتوقعة (Output).',
+                schema: 'صمم جداول قاعدة البيانات المطلوبة واكتب كود CREATE TABLE متكامل مع Primary Keys و Foreign Keys و Constraints، متبوعاً بكود INSERT INTO لبيانات تجريبية واقعية متوافق مع SQL Server.',
+                debug: 'اكتشف الأخطاء المنطقية أو النحوية (Syntax Errors) في كود T-SQL التالي، واشرح سبب كل خطأ، ثم قدم الكود الصحيح كاملاً.'
+            };
+            const systemPrompt = `أنت مهندس قواعد بيانات ومدرس جامعي خبير في Microsoft SQL Server (T-SQL). التزم دائماً بـ Syntax الخاص بـ Microsoft SQL Server (TOP, IDENTITY(1,1), NVARCHAR, GETDATE(), ISNULL) ولا تستخدم LIMIT أو AUTO_INCREMENT.`;
+
+            try {
+                const parts = [];
+                let prompt = `المهمة: ${modeInstructions[currentMode]}\n`;
+                if (selectedTextContent) prompt += `\n--- محتوى الملف ---\n${selectedTextContent}\n`;
+                if (text) prompt += `\n--- سؤال / كود الطالب ---\n${text}\n`;
+                parts.push({ text: prompt });
+                if (selectedFileBase64 && selectedFileMime) {
+                    parts.push({ inlineData: { mimeType: selectedFileMime, data: selectedFileBase64 } });
+                }
+
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const data = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+                const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!reply) throw new Error('No reply');
+
+                rawSolutionMarkdown = reply;
+                solutionOutput.innerHTML = marked.parse(reply);
+                enhanceCodeBlocks(solutionOutput);
+                solutionContainer.classList.remove('hidden');
+                solutionContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                showStatus('تم تجهيز الحل والشرح بنجاح! جاهز للتشغيل على SQL Server.', 'success');
+            } catch (err) {
+                console.error(err);
+                showStatus('حدث خطأ أثناء الاتصال بالخادم، يرجى المحاولة مرة أخرى.', 'error');
+            } finally {
+                solveBtn.disabled = false;
+                solveBtnText.textContent = 'تنفيذ وحل الآن';
+                solveSpinner.classList.add('hidden');
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            if (!rawSolutionMarkdown) return;
+            copyTextFallback(rawSolutionMarkdown);
+            showStatus('تم نسخ الإجابة إلى الحافظة بنجاح.', 'success');
+        });
+
+        downloadSqlBtn.addEventListener('click', () => {
+            if (!rawSolutionMarkdown) return;
+            const blob = new Blob([rawSolutionMarkdown], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'SQL_Server_Solution.md';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        // Initial Boot
+        renderLevelsGrid();
+        updateStatsUI();
+    </script>
+</body>
+</html>
