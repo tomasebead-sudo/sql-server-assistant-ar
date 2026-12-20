@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مساعد قواعد البيانات - SQL Server</title>
+  <meta name="description" content="مساعد عربي لتعلم SQL Server وكتابة استعلامات T-SQL وحل الشيتات">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fira+Code:wght@400;500&display=display" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; background: #f8fafc; }
+    .mono { font-family: 'Fira Code', monospace; direction: ltr; text-align: left; }
+    .prose h1,.prose h2,.prose h3 { font-weight:800;color:#0f172a;margin:1rem 0 .5rem }
+    .prose p { line-height:1.85;margin:.55rem 0 }
+    .prose ul { list-style:disc;padding-right:1.5rem }
+    .prose table { width:100%;border-collapse:collapse;margin:1rem 0;direction:ltr }
+    .prose th,.prose td { border:1px solid #cbd5e1;padding:.5rem;text-align:center }
+    .prose th { background:#e2e8f0 }
+    .prose pre { background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:.75rem;overflow-x:auto;direction:ltr;text-align:left;font-family:'Fira Code',monospace }
+    .prose code { background:#e2e8f0;color:#0f172a;padding:.12rem .3rem;border-radius:.25rem;direction:ltr }
+    .prose pre code { background:transparent;color:inherit;padding:0 }
+    .spinner { width:20px;height:20px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite }
+    @keyframes spin { to { transform:rotate(360deg) } }
+    @media print { .no-print{display:none!important}.print-card{box-shadow:none!important;border:0!important} }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-12">
+  <header class="bg-gradient-to-l from-slate-950 via-red-950 to-slate-900 text-white shadow-lg no-print">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-red-600/20 border border-red-400/30 p-3 rounded-2xl">
+          <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.58 4 8 4s8-1.79 8-4M4 7c0-2.21 3.58-4 8-4s8 1.79 8 4m0 5c0 2.21-3.58 4-8 4s-8-1.79-8-4"/></svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold">مساعد قواعد البيانات — Microsoft SQL Server</h1>
+          <p class="text-red-100/80 text-sm mt-1">حل الشيتات وشرح T-SQL وتعلم SQL Server من الصفر</p>
+        </div>
+      </div>
+      <span class="hidden sm:flex items-center gap-2 text-xs bg-white/10 px-3 py-1.5 rounded-full border border-white/15">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span> يدعم T-SQL
+      </span>
+    </div>
+    <nav class="max-w-6xl mx-auto px-4 flex gap-2">
+      <button id="nav-solver" onclick="switchView('solver')" class="px-5 py-2.5 rounded-t-xl text-sm font-bold bg-slate-50 text-slate-900">🛠️ المساعد</button>
+      <button id="nav-learn" onclick="switchView('learn')" class="px-5 py-2.5 rounded-t-xl text-sm font-bold text-red-100 hover:bg-white/10">🚀 رحلة التعلم</button>
+    </nav>
+  </header>
+
+  <main id="solverView" class="max-w-6xl mx-auto px-4 mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <section class="lg:col-span-8 space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <label class="block text-sm font-bold mb-2">اختر نوع المساعدة:</label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="modeButtons">
+          <button data-mode="solve" class="mode-btn bg-red-700 text-white border-red-800 py-2.5 px-3 rounded-xl text-xs font-bold border">📝 حل شيت</button>
+          <button data-mode="explain" class="mode-btn bg-slate-50 text-slate-700 border-slate-200 py-2.5 px-3 rounded-xl text-xs font-bold border">💡 شرح كود</button>
+          <button data-mode="schema" class="mode-btn bg-slate-50 text-slate-700 border-slate-200 py-2.5 px-3 rounded-xl text-xs font-bold border">🏗️ إنشاء جداول</button>
+          <button data-mode="debug" class="mode-btn bg-slate-50 text-slate-700 border-slate-200 py-2.5 px-3 rounded-xl text-xs font-bold border">🛠️ تصحيح خطأ</button>
+        </div>
+
+        <label id="dropZone" for="fileInput" class="mt-5 border-2 border-dashed border-slate-300 hover:border-red-500 bg-slate-50 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition text-center">
+          <svg class="w-10 h-10 text-red-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.9A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          <b class="text-sm">ارفع ملف الشيت أو اسحبه هنا</b>
+          <span class="text-xs text-slate-500 mt-1">PDF أو Word أو صورة أو .sql أو .txt</span>
+          <input id="fileInput" type="file" accept="application/pdf,.docx,.docx,image/*,.txt,.sql" class="hidden">
+        </label>
+        <div id="filePreview" class="hidden mt-3 p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+          <div><p id="fileName" class="font-semibold text-sm"></p><p id="fileSize" class="text-xs text-slate-500"></p></div>
+          <button onclick="clearFile()" class="text-red-600 text-xs font-bold px-3 py-1.5 rounded-lg">حذف</button>
+        </div>
+
+        <label for="queryText" class="block text-sm font-bold mt-4 mb-2">اكتب السؤال أو كود T-SQL:</label>
+        <textarea id="queryText" rows="6" dir="auto" class="mono w-full rounded-xl border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-100 p-3.5 text-sm outline-none resize-y" placeholder="مثال: أنشئ جدول Employees وDepartments وعلاقة Foreign Key، ثم اعرض أعلى 3 رواتب باستخدام TOP..."></textarea>
+
+        <details class="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <summary class="cursor-pointer text-xs font-bold text-slate-600">مفتاح Gemini (اختياري للذكاء الاصطناعي)</summary>
+          <div class="mt-2 flex gap-2">
+            <input id="apiKey" type="password" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs mono" placeholder="الصق مفتاح API الخاص بك">
+            <button onclick="saveKey()" class="shrink-0 rounded-lg bg-slate-800 text-white px-3 py-2 text-xs font-bold">حفظ</button>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">يُحفظ المفتاح في متصفحك فقط ولا يُرفع إلى الموقع.</p>
+        </details>
+
+        <button id="solveBtn" onclick="solve()" class="mt-4 w-full sm:w-auto bg-red-700 hover:bg-red-800 text-white font-bold px-8 py-3 rounded-xl shadow-md flex items-center justify-center gap-2.5">
+          <span id="solveBtnText">تنفيذ وحل الآن</span><div id="spinner" class="spinner hidden"></div>
+        </button>
+      </div>
+
+      <div id="statusMessage" class="hidden rounded-xl p-4 text-sm font-semibold border"></div>
+
+      <section id="solutionContainer" class="hidden print-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center justify-between gap-3 no-print">
+          <h2 class="font-bold">الإجابة والشرح</h2>
+          <div class="flex gap-2">
+            <button onclick="copyAnswer()" class="bg-white border border-slate-300 px-3 py-1.5 rounded-xl text-xs">نسخ</button>
+            <button onclick="downloadAnswer()" class="bg-red-50 border border-red-200 text-red-700 px-3 py-1.5 rounded-xl text-xs">تحميل .md</button>
+            <button onclick="window.print()" class="bg-slate-800 text-white px-3 py-1.5 rounded-xl text-xs">طباعة</button>
+          </div>
+        </div>
+        <div class="p-6"><div id="solutionOutput" class="prose max-w-none"></div></div>
+      </section>
+    </section>
+
+    <aside class="lg:col-span-4 no-print">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sticky top-6">
+        <h3 class="font-bold mb-3">⚡ مرجع سريع لـ T-SQL</h3>
+        <div class="space-y-2.5 text-xs">
+          <button onclick="insertSnippet('CREATE TABLE Students (\\n StudentID INT IDENTITY(1,1) PRIMARY KEY,\\n FullName NVARCHAR(100) NOT NULL,\\n Score INT CHECK (Score BETWEEN 0 AND 100),\\n CreatedAt DATETIME DEFAULT GETDATE()\\n);')" class="w-full text-right p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-red-300"><b>إنشاء جدول وIDENTITY</b></button>
+          <button onclick="insertSnippet('SELECT TOP 5 Name, Salary\\nFROM Employees\\nWHERE Salary > 5000\\nORDER BY Salary DESC;')" class="w-full text-right p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-red-300"><b>أعلى 5 سجلات باستخدام TOP</b></button>
+          <button onclick="insertSnippet('SELECT d.DeptName, COUNT(e.EmpID) AS EmpCount\\nFROM Departments d\\nLEFT JOIN Employees e ON d.DeptID = e.DeptID\\nGROUP BY d.DeptName\\nHAVING COUNT(e.EmpID) > 2;')" class="w-full text-right p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-red-300"><b>JOIN مع GROUP BY وHAVING</b></button>
+          <button onclick="insertSnippet('CREATE PROCEDURE sp_GetEmpByDept\\n @DeptID INT\\nAS\\nBEGIN\\n SELECT * FROM Employees WHERE DeptID = @DeptID;\\nEND;')" class="w-full text-right p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-red-300"><b>إجراء مخزن Stored Procedure</b></button>
+        </div>
+        <div class="mt-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+          <b>تذكير مهم:</b><br>• استخدم <code>TOP</code> بدل <code>LIMIT</code>.<br>• استخدم <code>IDENTITY(1,1)</code>.<br>• استخدم <code>NVARCHAR</code> للنصوص العربية.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <main id="learnView" class="hidden max-w-6xl mx-auto px-4 mt-8 space-y-6">
+    <section class="bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 flex items-center justify-between gap-6">
+      <div>
+        <span class="text-xs font-bold text-amber-300">🎓 مسار تفاعلي متكامل</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mt-2">من أساسيات SQL Server لحد ليفل الوحش 🐉</h2>
+        <p class="text-slate-300 text-sm mt-2">مستويات مبسطة بمحتوى وأمثلة واختبارات سريعة.</p>
+      </div>
+      <div class="hidden sm:block text-center bg-white/10 rounded-2xl p-4 min-w-[150px]"><div class="text-xs">نقاط الخبرة</div><b id="userXP" class="text-3xl text-amber-400">0</b><div id="userRank" class="text-xs text-emerald-300 mt-1">مبتدئ طموح 🌱</div></div>
+    </section>
+    <section id="levelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
+    <section id="lessonContainer" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center justify-between gap-3">
+        <div><span id="activeLevelBadge" class="text-xs font-bold text-indigo-700"></span><h3 id="activeLessonTitle" class="text-xl font-extrabold mt-1"></h3></div>
+        <button onclick="startQuiz()" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">🎯 الاختبار التفاعلي</button>
+      </div>
+      <div class="p-6"><div id="lessonContent" class="prose max-w-none"></div><div id="quizBox" class="hidden mt-6 p-5 bg-slate-50 rounded-2xl border border-slate-200"></div></div>
+    </section>
+  </main>
+
+  <script>
+    let currentMode='solve', selectedFile=null, selectedText=null, rawAnswer='', xp=0, activeLevel=null;
+    const levels=[
+      {badge:'المستوى 1 • الأساسيات',icon:'🌱',title:'إنشاء الجداول وSELECT',desc:'CREATE TABLE, INSERT, SELECT, WHERE, TOP',
+       summary:`### فكرة المستوى\nقاعدة البيانات تشبه إكسل ضخم ومنظم: الجدول هو شيت، والعمود خاصية، والصف سجل.\n\n\`\`\`sql\nCREATE TABLE Students (\n StudentID INT IDENTITY(1,1) PRIMARY KEY,\n FullName NVARCHAR(100) NOT NULL,\n Score INT CHECK (Score BETWEEN 0 AND 100)\n);\n\nINSERT INTO Students (FullName, Score)\nVALUES (N'أحمد محمد',95),(N'سارة علي',88);\n\nSELECT TOP 1 FullName, Score\nFROM Students\nORDER BY Score DESC;\n\`\`\`\nفي SQL Server استخدم \`TOP\` و\`N'...'\` للنصوص العربية.`,
+       quiz:[['أي أمر يجلب أول 3 صفوف في SQL Server؟',['LIMIT 3','TOP 3','FIRST 3'],1,'نستخدم TOP في T-SQL.'],['ما نوع البيانات المناسب للنص العربي؟',['VARCHAR','NVARCHAR','INT'],1,'NVARCHAR يدعم Unicode.']]},
+      {badge:'المستوى 2 • المتوسط',icon:'🔗',title:'العلاقات وJOIN',desc:'PRIMARY KEY, FOREIGN KEY, INNER JOIN',
+       summary:`### فكرة المستوى\nنفصل الأقسام والموظفين في جدولين ونربطهما بـ\`FOREIGN KEY\`.\n\n\`\`\`sql\nSELECT e.EmpName,d.DeptName\nFROM Employees e\nINNER JOIN Departments d ON e.DeptID=d.DeptID;\n\`\`\`\n- INNER JOIN: الصفوف المتطابقة فقط.\n- LEFT JOIN: كل صفوف الجدول الأيسر.\n- RIGHT JOIN: كل صفوف الجدول الأيمن.`,
+       quiz:[['لعرض كل الأقسام حتى الفارغة، استخدم؟',['INNER JOIN','LEFT JOIN','CROSS JOIN'],1,'LEFT JOIN يحافظ على كل صفوف الجدول الأيسر.']]},
+      {badge:'المستوى 3 • المتقدم',icon:'📊',title:'التجميع وSubqueries',desc:'GROUP BY, HAVING, COUNT, AVG',
+       summary:`### فكرة المستوى\nاستخدم الدوال التجميعية مع \`GROUP BY\`، و\`HAVING\` لتصفية المجموعات.\n\n\`\`\`sql\nSELECT DeptID,COUNT(*) AS EmpCount,AVG(Salary) AS AvgSalary\nFROM Employees\nWHERE IsActive=1\nGROUP BY DeptID\nHAVING AVG(Salary)>8000;\n\`\`\`\n\`WHERE\` يفلتر الصفوف قبل التجميع، و\`HAVING\` يفلتر المجموعات بعد التجميع.`,
+       quiz:[['لتصفية COUNT(*) > 5 نستخدم؟',['WHERE','HAVING','ORDER BY'],1,'HAVING يفلتر نتائج التجميع.']]},
+      {badge:'المستوى 4 • ليفل الوحش',icon:'👑',title:'CTE وWindow Functions',desc:'WITH, ROW_NUMBER, Stored Procedures',
+       summary:`### أهلاً بك في ليفل الوحش!\n\n\`\`\`sql\nWITH RankedEmployees AS (\n SELECT EmpName,DeptID,Salary,\n ROW_NUMBER() OVER(PARTITION BY DeptID ORDER BY Salary DESC) AS rn\n FROM Employees\n)\nSELECT EmpName,DeptID,Salary\nFROM RankedEmployees\nWHERE rn=1;\n\`\`\`\nWindow Functions تحسب الترتيب أو المجموع لكل قسم دون دمج الصفوف كما يفعل GROUP BY.`,
+       quiz:[['كلمة بدء CTE هي؟',['WITH','BEGIN','DEFINE'],0,'CTE يبدأ بكلمة WITH.'],['ما فائدة PARTITION BY؟',['تقسيم الحساب إلى مجموعات صفوف','حذف الجدول','إنشاء قاعدة بيانات'],0,'يقسم الصفوف ويطبق الحساب داخل كل مجموعة.']]}
+    ];
+
+    function switchView(view){
+      document.getElementById('solverView').classList.toggle('hidden',view!=='solver');
+      document.getElementById('learnView').classList.toggle('hidden',view!=='learn');
+      const s=document.getElementById('nav-solver'),l=document.getElementById('nav-learn');
+      s.className=view==='solver'?'px-5 py-2.5 rounded-t-xl text-sm font-bold bg-slate-50 text-slate-900':'px-5 py-2.5 rounded-t-xl text-sm font-bold text-red-100 hover:bg-white/10';
+      l.className=view==='learn'?'px-5 py-2.5 rounded-t-xl text-sm font-bold bg-slate-50 text-slate-900':'px-5 py-2.5 rounded-t-xl text-sm font-bold text-red-100 hover:bg-white/10';
+    }
+    function renderLevels(){
+      document.getElementById('levelsGrid').innerHTML=levels.map((l,i)=>`<button onclick="openLevel(${i})" class="text-right bg-white hover:bg-slate-50 border border-slate-200 hover:border-red-400 rounded-2xl p-5 shadow-sm"><div class="flex justify-between mb-2"><span class="text-2xl">${l.icon}</span><span class="text-[11px] font-bold px-2 py-1 rounded-full bg-slate-100">${l.badge}</span></div><h4 class="font-extrabold">${l.title}</h4><p class="text-xs text-slate-500 mt-1 mono">${l.desc}</p></button>`).join('');
+    }
+    function openLevel(i){
+      activeLevel=levels[i];document.getElementById('lessonContainer').classList.remove('hidden');
+      document.getElementById('activeLevelBadge').textContent=activeLevel.badge;
+      document.getElementById('activeLessonTitle').textContent=activeLevel.icon+' '+activeLevel.title;
+      document.getElementById('lessonContent').innerHTML=marked.parse(activeLevel.summary);
+      document.getElementById('quizBox').classList.add('hidden');
+    }
+    function startQuiz(){
+      if(!activeLevel)return;const box=document.getElementById('quizBox');
+      box.classList.remove('hidden');box.innerHTML=activeLevel.quiz.map((q,qi)=>`<div id="q${qi}" class="mb-3 bg-white border border-slate-200 rounded-xl p-4"><b class="text-sm">${qi+1}. ${q[0]}</b><div class="grid gap-2 mt-3">${q[1].map((o,oi)=>`<button onclick="checkAnswer(${qi},${oi})" class="text-right border rounded-lg px-3 py-2 text-xs mono">${o}</button>`).join('')}</div><div id="f${qi}" class="hidden mt-3 text-xs font-bold p-2 rounded-lg"></div></div>`).join('');
+    }
+    function checkAnswer(qi,oi){
+      const q=activeLevel.quiz[qi],card=document.getElementById('q'+qi),fb=document.getElementById('f'+qi);
+      if(card.dataset.done)return;card.dataset.done='1';
+      if(oi===q[2]){fb.className='mt-3 text-xs font-bold p-2 rounded-lg bg-emerald-50 text-emerald-800';fb.textContent='✅ إجابة صحيحة! (+25 XP) — '+q[3];xp+=25}else{fb.className='mt-3 text-xs font-bold p-2 rounded-lg bg-red-50 text-red-800';fb.textContent='❌ الإجابة الصحيحة: '+q[1][q[2]]+' — '+q[3]}
+      fb.classList.remove('hidden');document.getElementById('userXP').textContent=xp;
+      document.getElementById('userRank').textContent=xp>=80?'محترف استعلامات 🔥':xp>=30?'متعلم نشيط ⭐':'مبتدئ طموح 🌱';
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn=>btn.onclick=()=>{
+      currentMode=btn.dataset.mode;document.querySelectorAll('.mode-btn').forEach(b=>b.className='mode-btn bg-slate-50 text-slate-700 border-slate-200 py-2.5 px-3 rounded-xl text-xs font-bold border');
+      btn.className='mode-btn bg-red-700 text-white border-red-800 py-2.5 px-3 rounded-xl text-xs font-bold border';
+    });
+    function insertSnippet(s){document.getElementById('queryText').value=s;document.getElementById('queryText').focus()}
+    function saveKey(){const k=document.getElementById('apiKey').value.trim();if(k){localStorage.setItem('gemini_key',k);showStatus('تم حفظ المفتاح في هذا المتصفح فقط.','success')}else showStatus('الصق مفتاح API أولاً.','error')}
+    document.getElementById('apiKey').value=localStorage.getItem('gemini_key')||'';
+    document.getElementById('fileInput').onchange=e=>handleFile(e.target.files[0]);
+    function handleFile(file){
+      if(!file)return;selectedFile=file;selectedText=null;
+      document.getElementById('filePreview').classList.remove('hidden');document.getElementById('fileName').textContent=file.name;document.getElementById('fileSize').textContent=(file.size/1024).toFixed(1)+' KB';
+      if(file.name.toLowerCase().endsWith('.docx')){const r=new FileReader;r.onload=()=>mammoth.extractRawText({arrayBuffer:r.result}).then(res=>selectedText=res.value);r.readAsArrayBuffer(file)}
+      else if(file.name.toLowerCase().endsWith('.txt')||file.name.toLowerCase().endsWith('.sql')){const r=new FileReader;r.onload=()=>selectedText=r.result;r.readAsText(file)}
+      else if(file.type==='application/pdf'||file.type.startsWith('image/')){}else showStatus('صيغة غير مدعومة. ارفع PDF أو DOCX أو صورة أو SQL/TXT.','error');
+    }
+    function clearFile(){selectedFile=null;selectedText=null;document.getElementById('fileInput').value='';document.getElementById('filePreview').classList.add('hidden')}
+    function showStatus(msg,type){
+      const el=document.getElementById('statusMessage');el.textContent=msg;el.className='rounded-xl p-4 text-sm font-semibold border '+(type==='error'?'bg-red-50 text-red-700 border-red-200':'bg-emerald-50 text-emerald-700 border-emerald-200');el.classList.remove('hidden');
+    }
+    async function solve(){
+      const text=document.getElementById('queryText').value.trim();
+      if(!text&&!selectedText&&!selectedFile){showStatus('اكتب السؤال أو ارفع ملفاً أولاً.','error');return}
+      const key=localStorage.getItem('gemini_key');
+      if(!key){showStatus('أدخل مفتاح Gemini الاختياري أولاً لتفعيل حل الشيت بالذكاء الاصطناعي. يمكنك استخدام رحلة التعلم بدون مفتاح.','error');return}
+      const btn=document.getElementById('solveBtn');btn.disabled=true;document.getElementById('solveBtnText').textContent='جاري التحليل...';document.getElementById('spinner').classList.remove('hidden');document.getElementById('statusMessage').classList.add('hidden');
+      const instructions={solve:'حل الشيت كاملاً في T-SQL مع شرح بالعربية.',explain:'اشرح الكود سطراً بسطر والنتيجة المتوقعة.',schema:'صمم الجداول بـ CREATE TABLE والـ Keys والـ Constraints ثم بيانات INSERT واقعية.',debug:'اكتشف أخطاء T-SQL واشرحها وقدّم الكود الصحيح.'};
+      try{
+        const parts=[{text:`المهمة: ${instructions[currentMode]}\n${selectedText?'محتوى الملف:\n'+selectedText:''}\nالسؤال/الكود:\n${text}`}];
+        if(selectedFile&&(selectedFile.type==='application/pdf'||selectedFile.type.startsWith('image/'))){const base64=await new Promise((res,rej)=>{const r=new FileReader;r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(selectedFile)});parts.push({inlineData:{mimeType:selectedFile.type,data:base64}})}
+        const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts}],systemInstruction:{parts:[{text:'أنت مهندس SQL Server خبير. استخدم T-SQL فقط مثل TOP وIDENTITY وNVARCHAR وGETDATE. ضع الأكواد في بلوكات sql واشرح بالعربية.'}]}})});
+        if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();rawAnswer=data?.candidates?.[0]?.content?.parts?.[0]?.text||'';if(!rawAnswer)throw new Error('No answer');
+        document.getElementById('solutionOutput').innerHTML=marked.parse(rawAnswer);document.getElementById('solutionContainer').classList.remove('hidden');showStatus('تم تجهيز الحل بنجاح.','success');
+      }catch(e){showStatus('تعذر الاتصال أو كان المفتاح غير صالح. تأكد من المفتاح والصلاحيات ثم حاول مرة أخرى.','error')}
+      finally{btn.disabled=false;document.getElementById('solveBtnText').textContent='تنفيذ وحل الآن';document.getElementById('spinner').classList.add('hidden')}
+    }
+    function copyAnswer(){if(!rawAnswer)return;navigator.clipboard.writeText(rawAnswer).then(()=>showStatus('تم نسخ الإجابة.','success'))}
+    function downloadAnswer(){if(!rawAnswer)return;const u=URL.createObjectURL(new Blob([rawAnswer],{type:'text/markdown;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='SQL_Server_Solution.md';a.click();URL.revokeObjectURL(u)}
+    renderLevels();
+  </script>
+</body>
+</html>
